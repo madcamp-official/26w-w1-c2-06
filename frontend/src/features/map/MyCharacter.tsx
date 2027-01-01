@@ -1,29 +1,37 @@
-import Glow from './Glow'
-import { statusLabels } from '../status/statusList'
-import type { Point } from './mapPlaces'
-import type { Status } from './mockData'
+import Glow from "./Glow";
+import { statusLabels } from "../status/statusList";
+import type { Point } from "./mapPlaces";
+import { glowingStatuses, type Status } from "./mockData";
 
 type Props = {
-  status: Status
-  position: Point // 발밑 가운데 좌표
-  size: { width: number; height: number }
-  bubbleScale: number
-  isNight: boolean
-}
+  status: Status;
+  position: Point; // 발밑 가운데 좌표
+  size: { width: number; height: number };
+  bubbleScale: number;
+  isNight: boolean;
+};
 
-export default function MyCharacter({ status, position, size, bubbleScale, isNight }: Props) {
-  const { width, height } = size
-  const text = `나 · ${statusLabels[status]}`
-  const bubbleWidth = 108
-  const bubbleHeight = 30
-  const isAsleep = isNight && status === 'sleep' // 밤에 자는 나는 나에게만 흐리게 보여요
+export default function MyCharacter({
+  status,
+  position,
+  size,
+  bubbleScale,
+  isNight,
+}: Props) {
+  const { width, height } = size;
+  const text = `나 · ${statusLabels[status]}`;
+  const bubbleWidth = 108;
+  const bubbleHeight = 30;
+  const isAsleep = isNight && (status === "sleep" || status === "off"); // 밤에 자는 나는 나에게만 흐리게 보여요
 
   return (
     <g
       className="my-character"
       style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
     >
-      {isNight && !isAsleep && <Glow x={0} y={0} size={size} />}
+      {isNight && glowingStatuses.includes(status) && (
+        <Glow x={0} y={0} size={size} />
+      )}
       <image
         href={`/assets/characters/${status}-1.svg`}
         x={-width / 2}
@@ -64,5 +72,5 @@ export default function MyCharacter({ status, position, size, bubbleScale, isNig
         </text>
       </g>
     </g>
-  )
+  );
 }
