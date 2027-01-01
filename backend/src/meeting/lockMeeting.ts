@@ -2,7 +2,7 @@ import { prisma } from '../global/db.ts'
 import { HttpError } from '../global/http.ts'
 import type { Prisma } from '../generated/prisma/client.ts'
 
-// 모집 중인 모임을 바꾸는 일(참여, 참여 취소)은 모두 이 함수를 거쳐요.
+// 모집 중인 모임을 바꾸는 일(참여, 참여 취소, 삭제)은 모두 이 함수를 거쳐요.
 // 모임 줄을 잠가서 같은 모임은 한 번에 한 사람씩만 바꿔요. 마지막 한 자리에 두 명이 동시에 눌러도 한 명만 들어가요
 export function changeRecruiting(
   meetingId: number,

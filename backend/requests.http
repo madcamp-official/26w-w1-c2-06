@@ -87,3 +87,14 @@ x-dev-user: 2
 ### 17. 방장(2번)이 1번 모임의 참여를 취소하기: 409. 방장은 삭제만 할 수 있어요
 DELETE {{server}}/api/meetings/1/participants/me
 x-dev-user: 2
+
+### 18. 방장이 아닌 1번 사용자가 2번 모임 삭제하기: 403. 방장만 할 수 있어요
+DELETE {{server}}/api/meetings/2
+x-dev-user: 1
+
+### 19. 방장인 3번 사용자가 2번 모임 삭제하기: 200
+DELETE {{server}}/api/meetings/2
+x-dev-user: 3
+
+### 20. 지운 2번 모임 보기: 404
+GET {{server}}/api/meetings/2

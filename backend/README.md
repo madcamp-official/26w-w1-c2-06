@@ -26,6 +26,7 @@ npm test           # 자동 검사
 | `POST /api/meetings` | 모임 만들기. 만든 사람이 방장이자 첫 참여자가 돼요 | `{ "title", "content", "location", "startAt", "confirmAt", "minPeople", "maxPeople" }` |
 | `POST /api/meetings/:meetingId/participants` | 모임 참여하기. 확정 시간 전까지만 돼요 | |
 | `DELETE /api/meetings/:meetingId/participants/me` | 내 참여 취소. 확정 시간 전까지만 되고, 방장은 못 해요 | |
+| `DELETE /api/meetings/:meetingId` | 모임 삭제. 방장만, 확정 시간 전까지만 돼요 | |
 
 - `mood`는 안 고르면 `null`, `placeId`는 캠퍼스 밖이면 `null`(이때 `status`는 `off`만)
 - 모임 시각은 `2027-01-01T23:00:00+09:00`처럼 시간대까지 적어 보내요

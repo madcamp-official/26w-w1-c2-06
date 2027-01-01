@@ -3,6 +3,7 @@ import { findUserId, getUserId, requireUser } from '../global/auth.ts'
 import { HttpError, sendOk } from '../global/http.ts'
 import { checkMeeting } from './checkMeeting.ts'
 import { createMeeting } from './createMeeting.ts'
+import { deleteMeeting } from './deleteMeeting.ts'
 import { joinMeeting, leaveMeeting } from './joinMeeting.ts'
 import { getMeeting, getOpenMeetings, getPastMeetings } from './readMeetings.ts'
 
@@ -57,4 +58,10 @@ meetingRouter.delete('/api/meetings/:meetingId/participants/me', requireUser, as
   const userId = getUserId(res)
   await leaveMeeting(meetingId, userId)
   sendOk(res, '참여를 취소했습니다.', await getMeeting(meetingId, userId))
+})
+
+// 모임 삭제. 방장만 할 수 있어요
+meetingRouter.delete('/api/meetings/:meetingId', requireUser, async (req, res) => {
+  await deleteMeeting(toMeetingId(req.params.meetingId), getUserId(res))
+  sendOk(res, '모임을 삭제했습니다.')
 })

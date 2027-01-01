@@ -301,3 +301,39 @@ test('로그인하지 않았거나 없는 모임이면 참여와 취소를 거�
   assert.equal((await join(1, 999999999)).code, 404)
   assert.equal((await leave(1, 999999999)).code, 404)
 })
+
+const remove = (user: number | null, id: number) => call(user, 'DELETE', `/${id}`)
+
+test('방장이 삭제하면 모임과 참여자가 모두 사라진다', async () => {
+  const other = await addMeeting('다른 모임', 60, 90, [1])
+  const id = await addMeeting('모임', 60, 90, [0, 1])
+  assert.equal((await remove(0, id)).code, 200)
+  assert.equal((await call(0, 'GET', `/${id}`)).code, 404)
+  assert.equal((await remove(0, id)).code, 404)
+  // 다른 모임은 그대로예요
+  assert.equal((await call(0, 'GET', `/${other}`)).data.participantCount, 1)
+  assert.equal(await prisma.meetingMember.count(), 1)
+})
+
+test('방장이 아니면 삭제할 수 없다', async () => {
+  const id = await addMeeting('모임', 60, 90, [0, 1])
+  assert.equal((await remove(1, id)).code, 403)
+  assert.equal((await remove(2, id)).code, 403)
+  assert.equal((await remove(null, id)).code, 401)
+  assert.equal(await prisma.meeting.count(), 1)
+})
+
+test('확정 시간이 지나면 방장도 삭제할 수 없다', async () => {
+  const id = await addMeeting('확정', -1, 30, [0, 1])
+  assert.equal((await remove(0, id)).code, 409)
+  assert.equal(await prisma.meeting.count(), 1)
+})
+
+test('삭제와 참여를 동시에 눌러도 참여자 줄이 남지 않는다', async () => {
+  const id = await addMeeting('모임', 60, 90, [0])
+  const [removed, joined] = await Promise.all([remove(0, id), join(1, id)])
+  assert.equal(removed.code, 200)
+  // 참여가 먼저면 200, 삭제가 먼저면 404. 참여 직후에 지워져도 404예요
+  assert.ok([200, 404].includes(joined.code))
+  assert.equal(await prisma.meetingMember.count(), 0)
+})
