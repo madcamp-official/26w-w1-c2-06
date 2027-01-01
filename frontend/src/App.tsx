@@ -8,11 +8,12 @@ import {
   useLocation,
 } from "react-router";
 import TopNav from "./components/TopNav";
-import { getSavedMe, saveMe } from "./features/auth/authApi";
-import { useIsOffCampus } from "./features/location/useIsOffCampus";
-import type { Status } from "./features/map/mockData";
+import { devMe } from "./api/map";
+import { saveMe } from "./features/auth/authApi";
+import { isInsideCampus } from "./features/location/campusArea";
+import { useMyLocation } from "./features/location/useMyLocation";
+import { useCampMap } from "./features/map/useCampMap";
 import { useIsNight } from "./features/map/useIsNight";
-import type { Mood } from "./features/mood/moodList";
 import type { Me } from "./features/people/profile";
 import LoginPage from "./pages/LoginPage";
 import MapPage from "./pages/MapPage";
@@ -29,15 +30,19 @@ function GoBack() {
 
 export default function App() {
   // 화면을 옮겨도 그대로 남아야 하는 값은 여기에 둬요
-  const [me, setMe] = useState<Me | null>(getSavedMe); // 로그인 전이면 null
-  const [pickedStatus, setPickedStatus] = useState<Status>("study");
-  const [myMood, setMyMood] = useState<Mood | null>(null);
-  const [myPlaceId, setMyPlaceId] = useState("n1");
+  const [me, setMe] = useState<Me | null>(devMe); // 로그인 전이면 null
   const isNight = useIsNight();
-  const isOffCampus = useIsOffCampus();
+  const location = useMyLocation(me !== null);
+  // 위치를 모르면 캠퍼스 밖이라고 보지 않아요
+  const isOffCampus = location !== null && !isInsideCampus(location);
+  const { others, picked, pick, clearPicked, error } = useCampMap(
+    location,
+    isOffCampus,
+  );
 
   // 캠퍼스를 벗어나면 Day off, 돌아오면 내가 골랐던 상태로 돌아가요
-  const myStatus = isOffCampus ? "off" : pickedStatus;
+  const myStatus = isOffCampus ? "off" : picked.status;
+  const meetingStatus = myStatus ?? "study"; // 모임 화면의 내 그림은 안 골랐으면 공부중으로 그려요
 
   function handleLogIn(newMe: Me) {
     setMe(newMe);
@@ -48,9 +53,7 @@ export default function App() {
   function handleLogOut() {
     setMe(null);
     saveMe(null);
-    setPickedStatus("study");
-    setMyMood(null);
-    setMyPlaceId("n1");
+    clearPicked();
   }
 
   return (
@@ -61,6 +64,7 @@ export default function App() {
           element={
             <>
               <TopNav me={me} myStatus={myStatus} onLogOut={handleLogOut} />
+              {error && <p role="alert">{error}</p>}
               <Outlet />
             </>
           }
@@ -69,13 +73,14 @@ export default function App() {
             path="/"
             element={
               <MapPage
+                others={others}
                 me={me}
                 myStatus={myStatus}
-                onChangeStatus={setPickedStatus}
-                myMood={myMood}
-                onChangeMood={setMyMood}
-                myPlaceId={myPlaceId}
-                onSelectPlace={setMyPlaceId}
+                onChangeStatus={(status) => pick({ status })}
+                myMood={picked.mood}
+                onChangeMood={(mood) => pick({ mood })}
+                myPlaceId={picked.placeId}
+                onSelectPlace={(placeId) => pick({ placeId })}
                 isNight={isNight}
                 isOffCampus={isOffCampus}
               />
@@ -84,20 +89,20 @@ export default function App() {
           <Route
             path="/meetings"
             element={
-              <MeetingListPage tab="open" me={me} myStatus={myStatus} />
+              <MeetingListPage tab="open" me={me} myStatus={meetingStatus} />
             }
           />
           <Route
             path="/meetings/past"
             element={
-              <MeetingListPage tab="closed" me={me} myStatus={myStatus} />
+              <MeetingListPage tab="closed" me={me} myStatus={meetingStatus} />
             }
           />
           <Route
             path="/meetings/new"
             element={
               me ? (
-                <MeetingCreatePage myStatus={myStatus} />
+                <MeetingCreatePage myStatus={meetingStatus} />
               ) : (
                 <Navigate to="/login" state={{ from: "/meetings/new" }} replace />
               )
@@ -105,7 +110,7 @@ export default function App() {
           />
           <Route
             path="/meetings/:meetingId"
-            element={<MeetingDetailPage me={me} myStatus={myStatus} />}
+            element={<MeetingDetailPage me={me} myStatus={meetingStatus} />}
           />
         </Route>
 

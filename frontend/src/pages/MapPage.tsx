@@ -4,6 +4,7 @@ import CampusMap from "../features/map/CampusMap";
 import {
   getTotalCounts,
   type Filter,
+  type PersonOnMap,
   type Status,
 } from "../features/map/mockData";
 import MoodPicker from "../features/mood/MoodPicker";
@@ -15,18 +16,20 @@ import "./MapPage.css";
 
 // 내 상태, 이모티콘, 위치는 App.tsx에서 받아요
 type Props = {
+  others: PersonOnMap[]; // 나를 뺀 사람들
   me: Me | null; // 로그인 전이면 null
-  myStatus: Status;
+  myStatus: Status | null; // 아직 안 골랐으면 null
   onChangeStatus: (status: Status) => void;
   myMood: Mood | null;
   onChangeMood: (mood: Mood | null) => void;
-  myPlaceId: string;
+  myPlaceId: string | null;
   onSelectPlace: (placeId: string) => void;
   isNight: boolean;
   isOffCampus: boolean;
 };
 
 export default function MapPage({
+  others,
   me,
   myStatus,
   onChangeStatus,
@@ -43,12 +46,18 @@ export default function MapPage({
   const activeFilter = filter;
 
   // 캠프 전체 인원에 나도 더해요. 로그인 전이거나 캠퍼스 밖이면 빼요.
-  const counts = getTotalCounts();
-  if (me && !isOffCampus) counts[myStatus] += 1;
+  const counts = getTotalCounts(others);
+  if (me && !isOffCampus && myPlaceId && myStatus) counts[myStatus] += 1;
+
+  let hint = null;
+  if (!isOffCampus && !myStatus) hint = "상태를 고르면 지도에 나타나요.";
+  if (!isOffCampus && !myPlaceId)
+    hint = "지도에서 지금 있는 건물을 눌러 주세요.";
 
   return (
     <main className="map-page">
       <CampusMap
+        others={others}
         me={me}
         myStatus={myStatus}
         myMood={myMood}
@@ -62,6 +71,7 @@ export default function MapPage({
           <>
             <StatusPicker
               value={myStatus}
+              hint={hint}
               onChange={onChangeStatus}
               isOffCampus={isOffCampus}
             />

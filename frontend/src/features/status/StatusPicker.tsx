@@ -3,12 +3,13 @@ import { statusLabels, statusList } from './statusList'
 import './StatusPicker.css'
 
 type Props = {
-  value: Status
+  value: Status | null // 안 골랐으면 null
+  hint: string | null // 더 골라야 할 것
   onChange: (status: Status) => void
   isOffCampus: boolean
 }
 
-export default function StatusPicker({ value, onChange, isOffCampus }: Props) {
+export default function StatusPicker({ value, hint, onChange, isOffCampus }: Props) {
   return (
     <section className="status-picker">
       <h2>지금 뭐 하고 있어요?</h2>
@@ -27,6 +28,7 @@ export default function StatusPicker({ value, onChange, isOffCampus }: Props) {
           </button>
         ))}
       </div>
+      {hint && <p className="status-note">{hint}</p>}
       {isOffCampus && (
         <p className="status-note">
           캠퍼스 밖이라 자동으로 Day off가 됐어요. 지도에는 보이지 않아요.

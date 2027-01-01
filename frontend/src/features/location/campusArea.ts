@@ -48,8 +48,8 @@ const campusBoundary: [number, number][] = [
 ]
 
 // 위도와 경도 1도의 길이(미터). 경도는 대전 위도(36.37도) 기준이에요.
-const METERS_PER_LAT = 111_320
-const METERS_PER_LNG = METERS_PER_LAT * Math.cos((36.37 * Math.PI) / 180)
+export const METERS_PER_LAT = 111_320
+export const METERS_PER_LNG = METERS_PER_LAT * Math.cos((36.37 * Math.PI) / 180)
 
 export function isInsideCampus({ lat, lng }: LatLng) {
   // 내 위치를 (0, 0)으로 두고 경계를 미터로 바꿔요

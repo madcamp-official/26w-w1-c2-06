@@ -1,15 +1,14 @@
 import Glow from "./Glow";
-import { getMood } from "../mood/mockMoods";
 import MoodBadge from "../mood/MoodBadge";
-import { getPersonOnMap } from "../people/mockPeople";
 import NamePlate from "../people/NamePlate";
 import { statusLabels } from "../status/statusList";
 import layout from "./map-layout.json";
 import type { Point } from "./mapPlaces";
 import {
-  getVisibleCounts,
   glowingStatuses,
+  isVisible,
   type Filter,
+  type PersonOnMap,
   type Status,
 } from "./mockData";
 import { textWidth } from "./textWidth";
@@ -23,6 +22,7 @@ const variants: Record<Status, number> = {
 };
 
 type Props = {
+  others: PersonOnMap[];
   placeId: string;
   crowd: Point;
   size: { width: number; height: number }; // 캐릭터 한 명의 크기
@@ -33,6 +33,7 @@ type Props = {
 };
 
 export default function CharacterGroup({
+  others,
   placeId,
   crowd,
   size,
@@ -41,15 +42,18 @@ export default function CharacterGroup({
   isNight,
   filter,
 }: Props) {
-  const counts = getVisibleCounts(placeId, isNight, filter);
-  const people = (Object.keys(counts) as Status[]).flatMap((status) =>
-    Array.from({ length: counts[status] ?? 0 }, (_, i) => ({
-      status,
-      image: `${status}-${(i % variants[status]) + 1}`,
-      mood: getMood(placeId, status, i),
-      profile: getPersonOnMap(placeId, status, i),
-    })),
-  );
+  // 골라 보기나 밤낮이 바뀌어도 같은 그림이게, 가리기 전의 순서로 그림을 정해요
+  const people = others
+    .filter((person) => person.placeId === placeId)
+    .map((person, _, here) => {
+      const sameStatus = here.filter(({ status }) => status === person.status);
+      const i = sameStatus.indexOf(person);
+      return {
+        ...person,
+        image: `${person.status}-${(i % variants[person.status]) + 1}`,
+      };
+    })
+    .filter(({ status }) => isVisible(status, isNight, filter));
 
   const characters = people
     .slice(0, layout.crowdSlots.length)
@@ -117,9 +121,9 @@ export default function CharacterGroup({
 
       {/* 이름표는 사람을 다 그린 뒤에 그려야 가려지지 않아요 */}
       {bubbleScale !== null &&
-        characters.map(({ id, profile, x, y }) => (
+        characters.map(({ id, team, nickname, x, y }) => (
           <g key={id} transform={`translate(${x} ${y})`}>
-            <NamePlate person={profile} scale={bubbleScale} />
+            <NamePlate person={{ team, nickname }} scale={bubbleScale} />
           </g>
         ))}
 
