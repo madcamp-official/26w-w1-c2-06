@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react'
 const NIGHT_START = 19 // 저녁 7시부터
 const NIGHT_END = 5 // 새벽 5시 전까지
 
+// 확인용: 주소 뒤에 ?time=night 또는 ?time=day를 붙이면 시간과 상관없이 바뀌어요.
+// 처음 열 때 한 번만 읽어서, 메뉴를 눌러 주소가 바뀌어도 그대로예요.
+const forced = new URLSearchParams(window.location.search).get('time')
+
 function checkIsNight() {
-  // 확인용: 주소 뒤에 ?time=night 또는 ?time=day를 붙이면 시간과 상관없이 바뀌어요
-  const forced = new URLSearchParams(window.location.search).get('time')
   if (forced === 'night') return true
   if (forced === 'day') return false
 

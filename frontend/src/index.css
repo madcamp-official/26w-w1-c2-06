@@ -1,5 +1,9 @@
+/* 제목에 쓰는 손글씨 글꼴 */
+@import '@fontsource/gaegu/700.css';
+
 /* 낮 색 */
 :root {
+  --title-font: 'Gaegu', sans-serif;
   --page: #fffefb;
   --text: #2b2a26;
   --panel: #ffffff;
@@ -12,6 +16,15 @@
   --picked: #2b2a26;
   --picked-text: #ffffff;
   --picked-count: #ffe27a;
+  --muted: #5c5a52;
+  --grass: #cde08a;
+  --past-grass: #e6e8d3;
+  --past-line: #b9b6aa;
+  --good: #dcecb0;
+  --good-text: #33570f;
+  --need: #ffe9c9;
+  --need-text: #8a4a00;
+  --bad: #a8401f;
 }
 
 /* 밤 색: 이름은 같고 값만 바뀌어요 */
@@ -28,6 +41,15 @@
   --picked: #ffe27a;
   --picked-text: #2b2a26;
   --picked-count: #2b2a26;
+  --muted: #c5cae6;
+  --grass: #33634f;
+  --past-grass: #2c3a5c;
+  --past-line: #434c7d;
+  --good: #2f5a45;
+  --good-text: #d6f0a8;
+  --need: #5a4630;
+  --need-text: #ffd9a0;
+  --bad: #ff9f85;
 }
 
 body {
@@ -36,4 +58,9 @@ body {
   color: var(--text);
   font-family: sans-serif;
   transition: background 0.3s;
+}
+
+/* 검은 아이콘은 밤에 밝게 뒤집어요 */
+:root[data-theme='night'] .icon {
+  filter: invert(1);
 }
