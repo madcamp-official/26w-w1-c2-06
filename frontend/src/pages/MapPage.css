@@ -9,6 +9,7 @@
   right: 24px;
   width: 24%;
   min-width: 260px;
+  padding-bottom: 24px; /* 끝까지 내렸을 때 패널이 화면 끝에 붙지 않게 */
 }
 
 /* 창이 좁으면 패널을 지도 아래로 내려요 */
