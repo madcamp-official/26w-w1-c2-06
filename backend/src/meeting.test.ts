@@ -26,11 +26,20 @@ type Shown = {
 }
 
 // user: 몇 번째 시험용 사용자로 보낼지. null이면 로그인하지 않은 사람이에요
-async function call<T = Shown>(user: number | null, method: string, path: string) {
+async function call<T = Shown>(
+  user: number | null,
+  method: string,
+  path: string,
+  body?: unknown,
+) {
   const { port } = server.address() as AddressInfo
   const res = await fetch(`http://localhost:${port}/api/meetings${path}`, {
     method,
-    headers: { ...(user !== null && { 'x-dev-user': String(ids[user]) }) },
+    headers: {
+      'content-type': 'application/json',
+      ...(user !== null && { 'x-dev-user': String(ids[user]) }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
   })
   const text = await res.text()
   return { code: res.status, text, data: (JSON.parse(text) as { data: T }).data }
@@ -58,6 +67,21 @@ async function addMeeting(
   })
   return id
 }
+
+const minutesLater = (minutes: number) =>
+  new Date(Date.now() + minutes * MINUTE).toISOString()
+
+// 모임 만들기 화면에서 보내는 값. 바꿀 칸만 넘겨요
+const form = (changed: object = {}) => ({
+  title: '야식 먹을 사람',
+  content: '치킨 먹어요',
+  location: 'N1 로비',
+  startAt: minutesLater(60),
+  confirmAt: minutesLater(30),
+  minPeople: 3,
+  maxPeople: 5,
+  ...changed,
+})
 
 before(async () => {
   await prisma.meeting.deleteMany()
@@ -155,4 +179,64 @@ test('실명은 성사된 모임의 참여자에게만 보낸다', async () => {
 test('없는 모임은 404', async () => {
   for (const path of ['/999999999', '/abc', '/0', '/-1', '/1.5', '/99999999999999'])
     assert.equal((await call(0, 'GET', path)).code, 404)
+})
+
+test('모임을 만들면 만든 사람이 방장이자 첫 참여자가 된다', async () => {
+  const { code, data } = await call(0, 'POST', '', form({ title: '  야식  ' }))
+  assert.equal(code, 200)
+  assert.equal(data.title, '야식') // 앞뒤 빈칸은 빼고 저장해요
+  assert.equal(data.status, 'recruiting')
+  assert.equal(data.myRole, 'host')
+  assert.equal(data.participantCount, 1)
+  assert.equal(data.members[0].nickname, '가')
+  assert.deepEqual(
+    (await call<Shown[]>(1, 'GET', '')).data.map(({ id }) => id),
+    [data.id],
+  )
+})
+
+test('규칙에 딱 맞는 값은 받는다', async () => {
+  const startAt = minutesLater(60)
+  const confirmAt = new Date(Date.parse(startAt) - 10 * MINUTE).toISOString()
+  const edge = {
+    title: '가'.repeat(20),
+    content: '나'.repeat(500),
+    location: '다'.repeat(50),
+    startAt,
+    confirmAt,
+    minPeople: 2,
+    maxPeople: 10,
+  }
+  assert.equal((await call(0, 'POST', '', edge)).code, 200)
+  assert.equal((await call(0, 'POST', '', form({ minPeople: 4, maxPeople: 4 }))).code, 200)
+})
+
+test('규칙에 맞지 않는 모임은 400이고 저장하지 않는다', async () => {
+  const wrongs = [
+    { title: '   ' },
+    { title: '가'.repeat(21) },
+    { content: undefined },
+    { content: '나'.repeat(501) },
+    { location: 3 },
+    { location: '다'.repeat(51) },
+    { minPeople: 1 },
+    { minPeople: 2.5 },
+    { maxPeople: 11 },
+    { maxPeople: '5' },
+    { minPeople: 5, maxPeople: 4 },
+    { startAt: '내일' },
+    { startAt: '2027-01-01T23:00:00' }, // 시간대가 없어요
+    { startAt: minutesLater(39) }, // 확정 시간과 9분 차이
+    { confirmAt: minutesLater(-1) },
+    { startAt: minutesLater(14 * 24 * 60) }, // 2주 뒤
+  ]
+  for (const wrong of wrongs)
+    assert.equal((await call(0, 'POST', '', form(wrong))).code, 400, JSON.stringify(wrong))
+  assert.equal((await call(0, 'POST', '')).code, 400) // 아무것도 안 보냄
+  assert.equal(await prisma.meeting.count(), 0)
+})
+
+test('로그인하지 않으면 모임을 만들 수 없다', async () => {
+  assert.equal((await call(null, 'POST', '', form())).code, 401)
+  assert.equal(await prisma.meeting.count(), 0)
 })

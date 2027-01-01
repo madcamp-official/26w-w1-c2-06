@@ -42,3 +42,32 @@ x-dev-user: 2
 
 ### 10. 없는 모임 보기: 404
 GET {{server}}/api/meetings/999
+
+### 11. 1번 사용자가 모임 만들기: 200. myRole이 host, participantCount가 1이에요
+# $datetime은 REST Client가 지금 시각으로 바꿔 줘요. 3 h는 3시간 뒤, 2 h는 2시간 뒤예요
+POST {{server}}/api/meetings
+Content-Type: application/json
+x-dev-user: 1
+
+{
+  "title": "같이 코딩할 사람",
+  "content": "조용히 각자 할 일 해요.",
+  "location": "E3 1층",
+  "startAt": "{{$datetime iso8601 3 h}}",
+  "confirmAt": "{{$datetime iso8601 2 h}}",
+  "minPeople": 2,
+  "maxPeople": 4
+}
+
+### 12. 로그인하지 않고 만들기: 401
+POST {{server}}/api/meetings
+Content-Type: application/json
+
+{ "title": "몰래 만들기" }
+
+### 13. 제목 없이 만들기: 400. "제목을(를) 써 주세요."
+POST {{server}}/api/meetings
+Content-Type: application/json
+x-dev-user: 1
+
+{ "title": "  " }

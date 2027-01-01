@@ -1,6 +1,8 @@
 import { Router } from 'express'
-import { findUserId } from '../global/auth.ts'
+import { findUserId, getUserId, requireUser } from '../global/auth.ts'
 import { HttpError, sendOk } from '../global/http.ts'
+import { checkMeeting } from './checkMeeting.ts'
+import { createMeeting } from './createMeeting.ts'
 import { getMeeting, getOpenMeetings, getPastMeetings } from './readMeetings.ts'
 
 export const meetingRouter = Router()
@@ -30,4 +32,12 @@ meetingRouter.get('/api/meetings/:meetingId', async (req, res) => {
   const meetingId = toMeetingId(req.params.meetingId)
   const meeting = await getMeeting(meetingId, await findUserId(req))
   sendOk(res, '모임을 조회했습니다.', meeting)
+})
+
+// 모임 만들기. 로그인한 사람만 할 수 있어요
+meetingRouter.post('/api/meetings', requireUser, async (req, res) => {
+  const userId = getUserId(res)
+  const newMeeting = checkMeeting(req.body, new Date())
+  const meetingId = await createMeeting(userId, newMeeting)
+  sendOk(res, '모임을 만들었습니다.', await getMeeting(meetingId, userId))
 })

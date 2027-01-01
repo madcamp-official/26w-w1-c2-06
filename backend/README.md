@@ -23,6 +23,8 @@ npm test           # 자동 검사
 | `GET /api/meetings` | 모집 중이거나 확정된 모임. 로그인 안 해도 볼 수 있어요 | |
 | `GET /api/meetings/past` | 끝났거나 무산된 모임. 로그인 안 해도 볼 수 있어요 | |
 | `GET /api/meetings/:meetingId` | 모임 하나의 내용과 모인 사람. 실명은 성사된 모임의 참여자에게만 보내요 | |
+| `POST /api/meetings` | 모임 만들기. 만든 사람이 방장이자 첫 참여자가 돼요 | `{ "title", "content", "location", "startAt", "confirmAt", "minPeople", "maxPeople" }` |
 
 - `mood`는 안 고르면 `null`, `placeId`는 캠퍼스 밖이면 `null`(이때 `status`는 `off`만)
-- 시각은 UTC(`Z`)로 보내요. 화면에서는 `new Date(값)`으로 쓰면 한국 시간이 돼요
+- 모임 시각은 `2027-01-01T23:00:00+09:00`처럼 시간대까지 적어 보내요
+- 서버가 주는 시각은 UTC(`Z`)예요. 화면에서는 `new Date(값)`으로 쓰면 한국 시간이 돼요
