@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import type { Status } from "../map/mockData";
 import MeetingSeats from "./MeetingSeats";
 import { getMeetingStatus } from "./meetingStatus";
 import { formatDay, formatTime } from "./meetingTime";
@@ -7,10 +8,15 @@ import "./MeetingCard.css";
 
 type Props = {
   meeting: Meeting;
+  myStatus: Status;
   isPast?: boolean;
 };
 
-export default function MeetingCard({ meeting, isPast = false }: Props) {
+export default function MeetingCard({
+  meeting,
+  myStatus,
+  isPast = false,
+}: Props) {
   const {
     id,
     title,
@@ -84,7 +90,11 @@ export default function MeetingCard({ meeting, isPast = false }: Props) {
         </div>
       )}
 
-      <MeetingSeats meeting={meeting} seatCount={seatCount} />
+      <MeetingSeats
+        meeting={meeting}
+        seatCount={seatCount}
+        myStatus={myStatus}
+      />
     </Link>
   );
 }

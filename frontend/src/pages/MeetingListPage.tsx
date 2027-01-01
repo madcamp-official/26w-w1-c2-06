@@ -1,4 +1,5 @@
 import { Link, NavLink } from "react-router";
+import type { Status } from "../features/map/mockData";
 import MeetingCard from "../features/meeting/MeetingCard";
 import { formatDay } from "../features/meeting/meetingTime";
 import {
@@ -10,6 +11,7 @@ import "./MeetingListPage.css";
 
 type Props = {
   tab: "open" | "closed"; // 모집 중, 지난 모임
+  myStatus: Status;
 };
 
 // 지난 모임을 날짜별로 묶어요: { 어제: [...], '12월 29일': [...] }
@@ -22,7 +24,7 @@ function groupByDay(meetings: Meeting[]) {
   return Object.entries(groups);
 }
 
-export default function MeetingListPage({ tab }: Props) {
+export default function MeetingListPage({ tab, myStatus }: Props) {
   const openMeetings = getOpenMeetings();
   const pastMeetings = getPastMeetings();
   const isOpen = tab === "open";
@@ -62,7 +64,11 @@ export default function MeetingListPage({ tab }: Props) {
         {isOpen ? (
           <div className="meeting-grid">
             {openMeetings.map((meeting) => (
-              <MeetingCard key={meeting.id} meeting={meeting} />
+              <MeetingCard
+                key={meeting.id}
+                meeting={meeting}
+                myStatus={myStatus}
+              />
             ))}
           </div>
         ) : (
@@ -71,7 +77,12 @@ export default function MeetingListPage({ tab }: Props) {
               <h2>{day}</h2>
               <div className="meeting-grid">
                 {meetings.map((meeting) => (
-                  <MeetingCard key={meeting.id} meeting={meeting} isPast />
+                  <MeetingCard
+                    key={meeting.id}
+                    meeting={meeting}
+                    myStatus={myStatus}
+                    isPast
+                  />
                 ))}
               </div>
             </section>

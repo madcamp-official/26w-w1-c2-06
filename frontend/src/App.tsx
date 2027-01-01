@@ -7,6 +7,7 @@ import { useIsNight } from "./features/map/useIsNight";
 import type { Mood } from "./features/mood/moodList";
 import MapPage from "./pages/MapPage";
 import MeetingCreatePage from "./pages/MeetingCreatePage";
+import MeetingDetailPage from "./pages/MeetingDetailPage";
 import MeetingListPage from "./pages/MeetingListPage";
 
 export default function App() {
@@ -39,20 +40,21 @@ export default function App() {
             />
           }
         />
-        <Route path="/meetings" element={<MeetingListPage tab="open" />} />
+        <Route
+          path="/meetings"
+          element={<MeetingListPage tab="open" myStatus={myStatus} />}
+        />
         <Route
           path="/meetings/past"
-          element={<MeetingListPage tab="closed" />}
+          element={<MeetingListPage tab="closed" myStatus={myStatus} />}
         />
         <Route
           path="/meetings/new"
           element={<MeetingCreatePage myStatus={myStatus} />}
         />
-
-        {/* 아직 안 만든 화면이에요. 다음 단계에서 진짜 화면으로 바꿔요 */}
         <Route
           path="/meetings/:meetingId"
-          element={<p>모임 보기 화면은 곧 만들어요.</p>}
+          element={<MeetingDetailPage myStatus={myStatus} />}
         />
 
         {/* 없는 주소로 들어오면 지도로 보내요 */}

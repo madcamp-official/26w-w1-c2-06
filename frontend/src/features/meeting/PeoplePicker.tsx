@@ -1,5 +1,6 @@
 import type { Status } from "../map/mockData";
 import { PEOPLE_MAX, PEOPLE_MIN } from "./meetingForm";
+import PeopleBar from "./PeopleBar";
 import "./PeoplePicker.css";
 
 type CounterProps = {
@@ -54,7 +55,6 @@ export default function PeoplePicker({
     if (i === 0) return `${myStatus}-1`;
     return i < minPeople ? "seat-needed" : "seat-optional";
   });
-  const optionalCount = maxPeople - minPeople;
 
   return (
     <div className="people-picker">
@@ -79,14 +79,7 @@ export default function PeoplePicker({
             <img key={i} src={`/assets/characters/${image}.svg`} alt="" />
           ))}
         </div>
-        <div className="people-bar">
-          <span style={{ flexGrow: minPeople }}>최소 {minPeople}명</span>
-          {optionalCount > 0 && (
-            <span className="optional" style={{ flexGrow: optionalCount }}>
-              최대 {maxPeople}명
-            </span>
-          )}
-        </div>
+        <PeopleBar minPeople={minPeople} maxPeople={maxPeople} />
       </div>
     </div>
   );

@@ -1,6 +1,9 @@
 import { getMeetingStatus } from "./meetingStatus";
 import { koreaTime } from "./meetingTime";
 
+// 내가 만든 사람인지, 참여한 사람인지, 아직 참여하지 않았는지
+export type MyRole = "host" | "member" | null;
+
 // 서버의 GET /api/meetings 응답과 이름을 맞췄어요
 export type Meeting = {
   id: number;
@@ -12,127 +15,150 @@ export type Meeting = {
   minPeople: number; // 만든 사람 포함
   maxPeople: number;
   participantCount: number; // 지금까지 모인 사람 수
+  myRole: MyRole;
 };
 
 // 서버가 생기기 전까지 쓰는 가짜 데이터.
 // koreaTime(며칠 뒤, 시, 분): 0은 오늘, 1은 내일, -1은 어제
-const mockMeetings: Meeting[] = [
+let mockMeetings: Meeting[] = [
   {
     id: 1,
     title: "야식 같이 시켜 먹을 사람!",
+    content: "치킨 먹고 싶은데 혼자 시키기엔 많아서 올려요. 메뉴는 만나서 같이 정해요!\n다른 분반이어도 편하게 오세요.",
     location: "N1 1층 로비",
     startAt: koreaTime(0, 23, 0),
     confirmAt: koreaTime(0, 22, 30),
     minPeople: 3,
     maxPeople: 5,
     participantCount: 3,
+    myRole: null,
   },
   {
     id: 2,
     title: "오리연못 한 바퀴 산책해요",
+    content: "저녁 먹고 한 바퀴 천천히 걸어요. 오리도 보고 바람도 쐬어요.",
     location: "오리연못 앞",
     startAt: koreaTime(0, 20, 30),
     confirmAt: koreaTime(0, 20, 0),
     minPeople: 3,
     maxPeople: 4,
     participantCount: 2,
+    myRole: null,
   },
   {
     id: 3,
     title: "카이마루 저녁 같이 가요",
+    content: "카이마루에서 저녁 먹어요. 메뉴는 가서 각자 골라요.",
     location: "카이마루 앞",
     startAt: koreaTime(0, 18, 30),
     confirmAt: koreaTime(0, 18, 10),
     minPeople: 2,
     maxPeople: 4,
     participantCount: 4,
+    myRole: null,
   },
   {
     id: 4,
     title: "운동장에서 캐치볼 하실 분",
+    content: "글러브는 두 개 있어요. 처음 해 보는 분도 괜찮아요!",
     location: "E17 운동장",
     startAt: koreaTime(1, 16, 0),
     confirmAt: koreaTime(1, 15, 0),
     minPeople: 2,
     maxPeople: 4,
     participantCount: 1,
+    myRole: null,
   },
   {
     id: 5,
     title: "아침 커피 마시러 가요",
+    content: "아침에 커피 한 잔 마시고 같이 작업하러 가요.",
     location: "E9 학술문화관 앞",
     startAt: koreaTime(1, 9, 0),
     confirmAt: koreaTime(1, 8, 30),
     minPeople: 2,
     maxPeople: 5,
     participantCount: 3,
+    myRole: "member",
   },
   {
     id: 6,
     title: "밤샘 코딩 메이트 구해요",
+    content: "서로 졸지 않게 깨워 주면서 코딩해요. 간식은 제가 가져갈게요!",
     location: "E3 1층",
     startAt: koreaTime(1, 22, 0),
     confirmAt: koreaTime(1, 21, 0),
     minPeople: 3,
     maxPeople: 6,
     participantCount: 2,
+    myRole: "host",
   },
   {
     id: 7,
     title: "보드게임 한 판 하실 분",
+    content: "쉬는 시간에 보드게임 한 판 해요. 규칙은 알려 드릴게요.",
     location: "N1 휴게실",
     startAt: koreaTime(-1, 20, 0),
     confirmAt: koreaTime(-1, 19, 30),
     minPeople: 3,
     maxPeople: 6,
     participantCount: 5,
+    myRole: "member",
   },
   {
     id: 8,
     title: "어은동 떡볶이 먹으러 가요",
+    content: "어은동까지 걸어가서 떡볶이 먹고 와요.",
     location: "E1 정문",
     startAt: koreaTime(-1, 18, 0),
     confirmAt: koreaTime(-1, 17, 30),
     minPeople: 3,
     maxPeople: 5,
     participantCount: 2,
+    myRole: "member",
   },
   {
     id: 9,
     title: "점심 먹고 오리연못 산책",
+    content: "점심 먹고 소화시킬 겸 한 바퀴 돌아요.",
     location: "오리연못 앞",
     startAt: koreaTime(-1, 13, 0),
     confirmAt: koreaTime(-1, 12, 50),
     minPeople: 2,
     maxPeople: 4,
     participantCount: 3,
+    myRole: null,
   },
   {
     id: 10,
     title: "아침 러닝 같이 뛰어요",
+    content: "운동장을 천천히 다섯 바퀴 뛰어요.",
     location: "E17 운동장",
     startAt: koreaTime(-3, 7, 0),
     confirmAt: koreaTime(-3, 6, 40),
     minPeople: 2,
     maxPeople: 6,
     participantCount: 4,
+    myRole: null,
   },
   {
     id: 11,
     title: "밤샘 코딩 메이트 구해요",
+    content: "밤새 코딩할 분, 같이 힘내요!",
     location: "E3 1층",
     startAt: koreaTime(-3, 22, 0),
     confirmAt: koreaTime(-3, 21, 30),
     minPeople: 2,
     maxPeople: 4,
     participantCount: 2,
+    myRole: "host",
   },
 ];
 
 const startTime = (meeting: Meeting) => new Date(meeting.startAt).getTime();
 
 // 끝난 모임: 시작 시간이 지났거나, 확정 시간에 인원이 모자라 무산된 모임
-function isPast(meeting: Meeting) {
+export function isPast(meeting: Meeting) {
   return (
     startTime(meeting) <= Date.now() || getMeetingStatus(meeting) === "canceled"
   );
@@ -153,7 +179,7 @@ export function getPastMeetings() {
 }
 
 // 모임 만들기 화면에서 보내는 값
-export type NewMeeting = Omit<Meeting, "id" | "participantCount"> & {
+export type NewMeeting = Omit<Meeting, "id" | "participantCount" | "myRole"> & {
   content: string;
 };
 
@@ -161,5 +187,57 @@ export type NewMeeting = Omit<Meeting, "id" | "participantCount"> & {
 // 가짜 데이터라서 새로고침하면 사라져요
 export function addMeeting(newMeeting: NewMeeting) {
   const id = Math.max(...mockMeetings.map((meeting) => meeting.id)) + 1;
-  mockMeetings.push({ ...newMeeting, id, participantCount: 1 });
+  mockMeetings.push({ ...newMeeting, id, participantCount: 1, myRole: "host" });
+}
+
+export function findMeeting(id: number) {
+  return mockMeetings.find((meeting) => meeting.id === id);
+}
+
+// 모임 하나를 바꾼 것으로 갈아 끼워요
+function replaceMeeting(changed: Meeting) {
+  mockMeetings = mockMeetings.map((meeting) =>
+    meeting.id === changed.id ? changed : meeting,
+  );
+  return changed;
+}
+
+// 아래 셋은 나중에 서버 호출로 바꿀 곳이에요.
+// 확정 시간이 지나면 참여, 취소, 삭제를 할 수 없어서 원래 모임을 그대로 돌려줘요
+
+// 참여하기
+export function joinMeeting(meeting: Meeting) {
+  const canJoin =
+    getMeetingStatus(meeting) === "recruiting" &&
+    meeting.myRole === null &&
+    meeting.participantCount < meeting.maxPeople;
+  if (!canJoin) return meeting;
+
+  return replaceMeeting({
+    ...meeting,
+    participantCount: meeting.participantCount + 1,
+    myRole: "member",
+  });
+}
+
+// 참여 취소
+export function leaveMeeting(meeting: Meeting) {
+  const canLeave =
+    getMeetingStatus(meeting) === "recruiting" && meeting.myRole === "member";
+  if (!canLeave) return meeting;
+
+  return replaceMeeting({
+    ...meeting,
+    participantCount: meeting.participantCount - 1,
+    myRole: null,
+  });
+}
+
+// 모임 삭제. 만든 사람만 할 수 있고, 지웠으면 true를 돌려줘요
+export function deleteMeeting(meeting: Meeting) {
+  const canDelete =
+    getMeetingStatus(meeting) === "recruiting" && meeting.myRole === "host";
+  if (canDelete)
+    mockMeetings = mockMeetings.filter(({ id }) => id !== meeting.id);
+  return canDelete;
 }
