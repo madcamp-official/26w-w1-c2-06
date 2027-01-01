@@ -1,71 +1,132 @@
-import layout from "./map-layout.json";
-import CharacterGroup from "./CharacterGroup";
-import MyCharacter from "./MyCharacter";
-import type { Status } from "./mockData";
+import BuildingName from './BuildingName'
+import CharacterGroup from './CharacterGroup'
+import MyCharacter from './MyCharacter'
+import PlaceLabel from './PlaceLabel'
+import detail from './detail-layout.json'
+import layout from './map-layout.json'
+import { detailPlaces, otherBuildings, overviewPlaces } from './mapPlaces'
+import { mockCrowds, type Status } from './mockData'
+import { useMapView } from './useMapView'
+import './CampusMap.css'
 
 type Props = {
-  myStatus: Status;
-};
+  myStatus: Status
+  myPlaceId: string
+  onSelectPlace: (placeId: string) => void
+}
 
-export default function CampusMap({ myStatus }: Props) {
-  const { width, height } = layout.map;
+const ZOOM_STEP = 1.6 // +, - 버튼을 한 번 누를 때의 배율
+
+// 건물에 있는 사람 수 (상태별 인원을 모두 더하기)
+function countPeople(placeId: string) {
+  return Object.values(mockCrowds[placeId] ?? {}).reduce((a, b) => a + b, 0)
+}
+
+export default function CampusMap({ myStatus, myPlaceId, onSelectPlace }: Props) {
+  const { width, height } = layout.map
+  const { svgRef, zoom, viewBox, zoomAt, handlers } = useMapView()
+
+  // 배율 1.6부터 모든 건물이 있는 지도, 3부터 사람마다 말풍선
+  const isDetail = zoom >= detail.detailFromZoom
+  const isClose = zoom >= detail.closeFromZoom
+
+  const places = isDetail ? detailPlaces : overviewPlaces
+  const myPlace = places.find((place) => place.id === myPlaceId) ?? places[0]
+  const characterSize = isDetail ? detail.character : layout.character
+  const labelScale = (isDetail ? 0.87 : 1) / zoom
+
+  let spacing = { x: 1, y: 1 }
+  if (isDetail) spacing = detail.crowdSlotScale
+  if (isClose) spacing = detail.closeSlotScale
 
   return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      style={{
-        width: "100%",
-        height: "auto",
-        display: "block",
-      }}
-      role="img"
-      aria-label="KAIST 캠퍼스 지도"
-    >
-      {/* 지도 배경 */}
-      <image href="/assets/map/map-day.webp" width={width} height={height} />
+    <div className="campus-map">
+      <svg
+        ref={svgRef}
+        className="campus-map-svg"
+        viewBox={viewBox}
+        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
+        role="group"
+        aria-label="KAIST 캠퍼스 지도"
+        {...handlers}
+      >
+        {/* 지도 배경: 전체 지도 위에 확대 지도를 겹쳐 두고 배율에 따라 보여 줘요 */}
+        <image href="/assets/map/map-day.webp" width={width} height={height} />
+        <g className="detail-map" style={{ opacity: isDetail ? 1 : 0 }}>
+          <image href="/assets/map-detail/ground-day.webp" width={width} height={height} />
+          <image href="/assets/map-detail/buildings-day.svg" width={width} height={height} />
+        </g>
 
-      {/* 건물 주변 캐릭터 */}
-      {layout.places.map((place) => (
-        <CharacterGroup key={place.id} place={place} />
-      ))}
+        {/* 나머지 건물 이름: 확대할수록 더 많이 보여요 */}
+        {isDetail &&
+          otherBuildings
+            .filter((building) => zoom >= building.minZoom)
+            .map((building) => (
+              <BuildingName
+                key={building.id}
+                name={building.name}
+                label={building.label}
+                scale={labelScale}
+              />
+            ))}
 
-      {/* 건물 이름표 */}
-      {layout.places.map((place) => {
-        const labelWidth = place.name.length * 15 + 24;
-
-        return (
-          <g
+        {/* 건물 주변 캐릭터 */}
+        {places.map((place) => (
+          <CharacterGroup
             key={place.id}
-            transform={`translate(${place.label.x}, ${place.label.y})`}
-          >
-            <rect
-              x={-labelWidth / 2}
-              y={0}
-              width={labelWidth}
-              height={28}
-              rx={8}
-              fill="#ffffff"
-              stroke="#2b2a26"
-              strokeWidth={1.5}
+            placeId={place.id}
+            crowd={place.crowd}
+            size={characterSize}
+            spacing={spacing}
+            bubbleScale={isClose ? labelScale : null}
+          />
+        ))}
+
+        {/* 주요 건물의 클릭 영역과 이름표 */}
+        {places.map((place) => {
+          const isMine = place.id === myPlaceId
+
+          return (
+            <PlaceLabel
+              key={place.id}
+              place={place}
+              count={countPeople(place.id) + (isMine ? 1 : 0)}
+              selected={isMine}
+              scale={labelScale}
+              onSelect={() => onSelectPlace(place.id)}
             />
+          )
+        })}
 
-            <text
-              x={0}
-              y={15}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize={15}
-              fontWeight={700}
-              fill="#2b2a26"
-            >
-              {place.name}
-            </text>
-          </g>
-        );
-      })}
+        {/* 내 캐릭터. key가 바뀌면 지도가 바뀔 때 미끄러지지 않고 바로 옮겨져요 */}
+        <MyCharacter
+          key={isDetail ? 'detail' : 'overview'}
+          status={myStatus}
+          position={myPlace.me}
+          size={characterSize}
+          bubbleScale={labelScale}
+        />
+      </svg>
 
-      {/* 내 캐릭터 */}
-      <MyCharacter status={myStatus} />
-    </svg>
-  );
+      {/* 오른쪽은 패널이 가리니까 캠퍼스가 있는 왼쪽(0.37)을 중심으로 확대해요 */}
+      <div className="zoom-buttons">
+        <button
+          type="button"
+          aria-label="확대"
+          disabled={zoom >= detail.maxZoom}
+          onClick={() => zoomAt(ZOOM_STEP, 0.37, 0.5)}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          aria-label="축소"
+          disabled={zoom <= 1}
+          onClick={() => zoomAt(1 / ZOOM_STEP, 0.37, 0.5)}
+        >
+          −
+        </button>
+      </div>
+    </div>
+  )
 }

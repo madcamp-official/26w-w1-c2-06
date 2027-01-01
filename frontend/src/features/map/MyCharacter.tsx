@@ -1,18 +1,25 @@
 import { statusLabels } from '../status/statusList'
-import layout from './map-layout.json'
+import type { Point } from './mapPlaces'
 import type { Status } from './mockData'
 
-type Props = { status: Status }
+type Props = {
+  status: Status
+  position: Point // 발밑 가운데 좌표
+  size: { width: number; height: number }
+  bubbleScale: number
+}
 
-export default function MyCharacter({ status }: Props) {
-  const { x, y } = layout.me // 내 캐릭터의 발밑 가운데
-  const { width, height } = layout.character
+export default function MyCharacter({ status, position, size, bubbleScale }: Props) {
+  const { width, height } = size
   const text = `나 · ${statusLabels[status]}`
   const bubbleWidth = 108
   const bubbleHeight = 30
 
   return (
-    <g transform={`translate(${x}, ${y})`}>
+    <g
+      className="my-character"
+      style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
+    >
       <image
         href={`/assets/characters/${status}-1.svg`}
         x={-width / 2}
@@ -21,8 +28,10 @@ export default function MyCharacter({ status }: Props) {
         height={height}
       />
 
-      {/* 머리 위 말풍선 */}
-      <g transform={`translate(0, ${-height - 14 - bubbleHeight})`}>
+      {/* 머리 위 말풍선. 확대해도 글자 크기가 그대로예요 */}
+      <g
+        transform={`translate(0 ${-height}) scale(${bubbleScale}) translate(0 ${-14 - bubbleHeight})`}
+      >
         <rect
           x={-bubbleWidth / 2}
           width={bubbleWidth}

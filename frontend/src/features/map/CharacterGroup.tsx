@@ -1,53 +1,82 @@
-import layout from "./map-layout.json";
-import { mockCrowds, type Status } from "./mockData";
+import { statusLabels } from '../status/statusList'
+import layout from './map-layout.json'
+import type { Point } from './mapPlaces'
+import { mockCrowds, type Status } from './mockData'
+import { textWidth } from './textWidth'
 
-const variants: Record<Status, number> = {
-  study: 6,
-  sleep: 3,
-  eat: 6,
-  rest: 3,
-  off: 3,
-};
+const variants: Record<Status, number> = { study: 6, sleep: 3, eat: 6, rest: 3, off: 3 }
 
 type Props = {
-  place: (typeof layout.places)[number];
-};
+  placeId: string
+  crowd: Point
+  size: { width: number; height: number } // 캐릭터 한 명의 크기
+  spacing: Point // 사람 사이 간격의 배율
+  bubbleScale: number | null // null이면 말풍선을 숨겨요
+}
 
-export default function CharacterGroup({ place }: Props) {
-  const crowd = mockCrowds[place.id] ?? {};
-
-  const people = (Object.keys(crowd) as Status[]).flatMap((status) =>
-    Array.from(
-      { length: crowd[status] ?? 0 },
-      (_, i) => `${status}-${(i % variants[status]) + 1}`,
-    ),
-  );
+export default function CharacterGroup({ placeId, crowd, size, spacing, bubbleScale }: Props) {
+  const counts = mockCrowds[placeId] ?? {}
+  const people = (Object.keys(counts) as Status[]).flatMap((status) =>
+    Array.from({ length: counts[status] ?? 0 }, (_, i) => ({
+      status,
+      image: `${status}-${(i % variants[status]) + 1}`,
+    })),
+  )
 
   const characters = people
     .slice(0, layout.crowdSlots.length)
-    .map((name, i) => ({
-      name,
+    .map((person, i) => ({
+      ...person,
       id: i,
-      x: place.crowd.x + layout.crowdSlots[i].x,
-      y: place.crowd.y + layout.crowdSlots[i].y,
+      x: crowd.x + layout.crowdSlots[i].x * spacing.x,
+      y: crowd.y + layout.crowdSlots[i].y * spacing.y,
     }))
-    .sort((a, b) => a.y - b.y);
+    .sort((a, b) => a.y - b.y) // 아래쪽 사람이 앞에 오게
 
-  const { width, height } = layout.character;
+  const { width, height } = size
 
   return (
-    <g style={{ pointerEvents: "none" }}>
-      {characters.map((character) => (
-        <image
-          key={character.id}
-          href={`/assets/characters/${character.name}.svg`}
-          x={character.x - width / 2}
-          y={character.y - height}
-          width={width}
-          height={height}
-          preserveAspectRatio="xMidYMax meet"
-        />
-      ))}
+    <g style={{ pointerEvents: 'none' }}>
+      {characters.map(({ id, image, status, x, y }) => {
+        const text = statusLabels[status]
+        const bubbleWidth = textWidth(text) + 16
+
+        return (
+          <g key={id} transform={`translate(${x} ${y})`}>
+            <image
+              href={`/assets/characters/${image}.svg`}
+              x={-width / 2}
+              y={-height}
+              width={width}
+              height={height}
+              preserveAspectRatio="xMidYMax meet"
+            />
+            {bubbleScale !== null && (
+              <g transform={`translate(0 ${-height}) scale(${bubbleScale}) translate(0 -26)`}>
+                <rect
+                  x={-bubbleWidth / 2}
+                  width={bubbleWidth}
+                  height={22}
+                  rx={11}
+                  fill="#ffffff"
+                  stroke="#2b2a26"
+                  strokeWidth={1.4}
+                />
+                <text
+                  y={12}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fontSize={14}
+                  fontWeight={600}
+                  fill="#2b2a26"
+                >
+                  {text}
+                </text>
+              </g>
+            )}
+          </g>
+        )
+      })}
     </g>
-  );
+  )
 }

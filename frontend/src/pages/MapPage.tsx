@@ -6,10 +6,11 @@ import './MapPage.css'
 
 export default function MapPage() {
   const [myStatus, setMyStatus] = useState<Status>('study')
+  const [myPlaceId, setMyPlaceId] = useState('n1')
 
   return (
     <main className="map-page">
-      <CampusMap myStatus={myStatus} />
+      <CampusMap myStatus={myStatus} myPlaceId={myPlaceId} onSelectPlace={setMyPlaceId} />
       <aside className="map-panel">
         <StatusPicker value={myStatus} onChange={setMyStatus} />
       </aside>

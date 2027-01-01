@@ -1,0 +1,77 @@
+.campus-map {
+  position: relative;
+}
+
+.campus-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: grab;
+  user-select: none;
+}
+
+.campus-map-svg:active {
+  cursor: grabbing;
+}
+
+/* 확대 지도가 부드럽게 나타나요 */
+.detail-map {
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+/* 확대, 축소 버튼: 오른쪽 패널의 바로 왼쪽 */
+.zoom-buttons {
+  position: absolute;
+  right: calc(max(24%, 260px) + 48px);
+  bottom: 24px;
+  display: grid;
+  gap: 8px;
+}
+
+.zoom-buttons button {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid #2b2a26;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #2b2a26;
+  font: 600 22px sans-serif;
+  cursor: pointer;
+}
+
+.zoom-buttons button:hover:not(:disabled) {
+  background: #fff3c4;
+}
+
+.zoom-buttons button:disabled {
+  color: #b5b3aa;
+  cursor: default;
+}
+
+/* 창이 좁으면 패널이 지도 아래로 내려가니까 버튼을 오른쪽 끝에 붙여요 */
+@media (max-width: 1000px) {
+  .zoom-buttons {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+.place {
+  cursor: pointer;
+  outline: none;
+}
+
+.place:not([aria-pressed='true']):hover .place-label {
+  fill: #fff3c4;
+}
+
+/* 키보드로 골랐을 때 */
+.place:focus-visible .place-label {
+  stroke-width: 3;
+}
+
+.my-character {
+  pointer-events: none;
+  transition: transform 0.5s ease;
+}
