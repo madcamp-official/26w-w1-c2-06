@@ -1,20 +1,20 @@
-import type { Point } from './mapPlaces'
-import { textWidth } from './textWidth'
+import type { Point } from "./mapPlaces";
+import { textWidth } from "./textWidth";
 
 type Props = {
-  name: string
-  label: Point
-  scale: number
-}
+  name: string;
+  label: Point;
+  scale: number;
+};
 
 // 확대했을 때 보이는 건물 이름. 누를 수는 없어요.
 export default function BuildingName({ name, label, scale }: Props) {
-  const width = textWidth(name) + 16
+  const width = textWidth(name) + 16;
 
   return (
     <g
       transform={`translate(${label.x} ${label.y}) scale(${scale})`}
-      style={{ pointerEvents: 'none' }}
+      style={{ pointerEvents: "none" }}
     >
       <rect
         x={-width / 2}
@@ -37,5 +37,5 @@ export default function BuildingName({ name, label, scale }: Props) {
         {name}
       </text>
     </g>
-  )
+  );
 }

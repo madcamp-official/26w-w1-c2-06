@@ -37,8 +37,24 @@
   height: 60px;
 }
 
-.status-button:hover {
+.status-button:hover:not(:disabled) {
   background: var(--button-hover);
+}
+
+/* 캠퍼스 밖에서는 상태를 바꿀 수 없어요 */
+.status-button:disabled {
+  cursor: default;
+}
+
+.status-button:disabled:not([aria-pressed='true']) {
+  opacity: 0.45;
+}
+
+.status-note {
+  word-break: keep-all;
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 /* 지금 고른 상태 */

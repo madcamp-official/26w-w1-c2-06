@@ -12,7 +12,7 @@ import './CampusMap.css'
 
 type Props = {
   myStatus: Status
-  myPlaceId: string
+  myPlaceId: string | null // 캠퍼스 밖이면 null이고, 내 캐릭터를 그리지 않아요
   onSelectPlace: (placeId: string) => void
   isNight: boolean
   filter: Filter
@@ -44,7 +44,7 @@ export default function CampusMap({
   const isClose = zoom >= detail.closeFromZoom
 
   const places = isDetail ? detailPlaces : overviewPlaces
-  const myPlace = places.find((place) => place.id === myPlaceId) ?? places[0]
+  const myPlace = places.find((place) => place.id === myPlaceId)
   const characterSize = isDetail ? detail.character : layout.character
   const labelScale = (isDetail ? 0.87 : 1) / zoom
 
@@ -116,7 +116,7 @@ export default function CampusMap({
         })}
 
         {/* 내 캐릭터. key가 바뀌면 지도가 바뀔 때 미끄러지지 않고 바로 옮겨져요 */}
-        {showMe && (
+        {showMe && myPlace && (
           <MyCharacter
             key={isDetail ? 'detail' : 'overview'}
             status={myStatus}
