@@ -240,3 +240,64 @@ test('로그인하지 않으면 모임을 만들 수 없다', async () => {
   assert.equal((await call(null, 'POST', '', form())).code, 401)
   assert.equal(await prisma.meeting.count(), 0)
 })
+
+const join = (user: number | null, id: number) => call(user, 'POST', `/${id}/participants`)
+const leave = (user: number | null, id: number) =>
+  call(user, 'DELETE', `/${id}/participants/me`)
+
+test('참여하면 인원이 늘고, 취소하면 다시 줄어든다', async () => {
+  const id = await addMeeting('모임', 60, 90, [0])
+  const joined = await join(1, id)
+  assert.equal(joined.code, 200)
+  assert.equal(joined.data.participantCount, 2)
+  assert.equal(joined.data.myRole, 'member')
+
+  const left = await leave(1, id)
+  assert.equal(left.code, 200)
+  assert.equal(left.data.participantCount, 1)
+  assert.equal(left.data.myRole, null)
+  assert.equal((await join(1, id)).code, 200) // 취소한 뒤 다시 참여할 수 있어요
+})
+
+test('두 번 참여할 수 없고, 참여하지 않았으면 취소할 수 없다', async () => {
+  const id = await addMeeting('모임', 60, 90, [0, 1])
+  assert.equal((await join(0, id)).code, 409)
+  assert.equal((await join(1, id)).code, 409)
+  assert.equal((await leave(2, id)).code, 409)
+  assert.equal((await leave(0, id)).code, 409) // 방장은 취소 대신 삭제
+  assert.equal(await prisma.meetingMember.count(), 2)
+})
+
+test('자리가 다 차면 참여할 수 없다', async () => {
+  const id = await addMeeting('모임', 60, 90, [0, 1, 2]) // 최대 3명
+  assert.equal((await join(3, id)).code, 409)
+})
+
+test('마지막 한 자리에 동시에 눌러도 한 명만 들어간다', async () => {
+  const id = await addMeeting('모임', 60, 90, [0, 1])
+  const codes = (await Promise.all([join(2, id), join(3, id)])).map(({ code }) => code)
+  assert.deepEqual(codes.sort(), [200, 409])
+  assert.equal(await prisma.meetingMember.count(), 3)
+})
+
+test('같은 사람이 동시에 여러 번 눌러도 한 번만 참여된다', async () => {
+  const id = await addMeeting('모임', 60, 90, [0])
+  const results = await Promise.all([join(1, id), join(1, id), join(1, id)])
+  assert.deepEqual(results.map(({ code }) => code).sort(), [200, 409, 409])
+  assert.equal(await prisma.meetingMember.count(), 2)
+})
+
+test('확정 시간이 지나면 참여도 취소도 할 수 없다', async () => {
+  const id = await addMeeting('확정', -1, 30, [0, 1])
+  assert.equal((await join(2, id)).code, 409)
+  assert.equal((await leave(1, id)).code, 409)
+  assert.equal(await prisma.meetingMember.count(), 2)
+})
+
+test('로그인하지 않았거나 없는 모임이면 참여와 취소를 거절한다', async () => {
+  const id = await addMeeting('모임', 60, 90, [0])
+  assert.equal((await join(null, id)).code, 401)
+  assert.equal((await leave(null, id)).code, 401)
+  assert.equal((await join(1, 999999999)).code, 404)
+  assert.equal((await leave(1, 999999999)).code, 404)
+})

@@ -71,3 +71,19 @@ Content-Type: application/json
 x-dev-user: 1
 
 { "title": "  " }
+
+### 14. 1번 사용자가 2번 모임에 참여하기: 200. participantCount가 3이 돼요
+POST {{server}}/api/meetings/2/participants
+x-dev-user: 1
+
+### 15. 참여 취소: 200. participantCount가 다시 2가 돼요
+DELETE {{server}}/api/meetings/2/participants/me
+x-dev-user: 1
+
+### 16. 이미 확정된 3번 모임에 참여하기: 409. "모집이 끝난 모임입니다."
+POST {{server}}/api/meetings/3/participants
+x-dev-user: 2
+
+### 17. 방장(2번)이 1번 모임의 참여를 취소하기: 409. 방장은 삭제만 할 수 있어요
+DELETE {{server}}/api/meetings/1/participants/me
+x-dev-user: 2
