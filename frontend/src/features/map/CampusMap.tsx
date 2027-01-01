@@ -1,7 +1,13 @@
 import layout from "./map-layout.json";
 import CharacterGroup from "./CharacterGroup";
+import MyCharacter from "./MyCharacter";
+import type { Status } from "./mockData";
 
-export default function CampusMap() {
+type Props = {
+  myStatus: Status;
+};
+
+export default function CampusMap({ myStatus }: Props) {
   const { width, height } = layout.map;
 
   return (
@@ -57,6 +63,9 @@ export default function CampusMap() {
           </g>
         );
       })}
+
+      {/* 내 캐릭터 */}
+      <MyCharacter status={myStatus} />
     </svg>
   );
 }

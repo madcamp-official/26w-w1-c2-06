@@ -1,10 +1,19 @@
-import CampusMap from "../features/map/CampusMap";
+import { useState } from 'react'
+import CampusMap from '../features/map/CampusMap'
+import type { Status } from '../features/map/mockData'
+import StatusPicker from '../features/status/StatusPicker'
+import './MapPage.css'
 
 export default function MapPage() {
+  const [myStatus, setMyStatus] = useState<Status>('study')
+
   return (
-    <main>
-      <CampusMap />
+    <main className="map-page">
+      <CampusMap myStatus={myStatus} />
+      <aside className="map-panel">
+        <StatusPicker value={myStatus} onChange={setMyStatus} />
+      </aside>
       <small>© OpenStreetMap contributors</small>
     </main>
-  );
+  )
 }
