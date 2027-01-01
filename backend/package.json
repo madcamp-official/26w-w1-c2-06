@@ -8,7 +8,7 @@
   },
   "scripts": {
     "db": "sh scripts/local-db.sh",
-    "db:setup": "node --env-file=.env node_modules/prisma/build/index.js migrate dev && node --env-file=.env prisma/seed.ts",
+    "db:setup": "node --env-file=.env node_modules/prisma/build/index.js migrate deploy && node --env-file=.env prisma/seed.ts",
     "db:meetings": "node --env-file=.env prisma/seed-meetings.ts",
     "dev": "node --env-file=.env src/index.ts",
     "start": "node src/index.ts",
