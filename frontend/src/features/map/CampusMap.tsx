@@ -1,4 +1,5 @@
 import layout from "./map-layout.json";
+import CharacterGroup from "./CharacterGroup";
 
 export default function CampusMap() {
   const { width, height } = layout.map;
@@ -16,6 +17,11 @@ export default function CampusMap() {
     >
       {/* 지도 배경 */}
       <image href="/assets/map/map-day.webp" width={width} height={height} />
+
+      {/* 건물 주변 캐릭터 */}
+      {layout.places.map((place) => (
+        <CharacterGroup key={place.id} place={place} />
+      ))}
 
       {/* 건물 이름표 */}
       {layout.places.map((place) => {
