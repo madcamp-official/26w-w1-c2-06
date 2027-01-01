@@ -6,7 +6,7 @@ import PlaceLabel from './PlaceLabel'
 import detail from './detail-layout.json'
 import layout from './map-layout.json'
 import { detailPlaces, otherBuildings, overviewPlaces } from './mapPlaces'
-import { getVisibleCounts, type Status } from './mockData'
+import { getVisibleCounts, isVisible, type Filter, type Status } from './mockData'
 import { useMapView } from './useMapView'
 import './CampusMap.css'
 
@@ -15,21 +15,29 @@ type Props = {
   myPlaceId: string
   onSelectPlace: (placeId: string) => void
   isNight: boolean
+  filter: Filter
 }
 
 const ZOOM_STEP = 1.6 // +, - 버튼을 한 번 누를 때의 배율
 
 // 건물에 있는 사람 수 (상태별 인원을 모두 더하기)
-function countPeople(placeId: string, isNight: boolean) {
-  return Object.values(getVisibleCounts(placeId, isNight)).reduce((a, b) => a + b, 0)
+function countPeople(placeId: string, isNight: boolean, filter: Filter) {
+  return Object.values(getVisibleCounts(placeId, isNight, filter)).reduce((a, b) => a + b, 0)
 }
 
-export default function CampusMap({ myStatus, myPlaceId, onSelectPlace, isNight }: Props) {
+export default function CampusMap({
+  myStatus,
+  myPlaceId,
+  onSelectPlace,
+  isNight,
+  filter,
+}: Props) {
   const { width, height } = layout.map
   const { svgRef, zoom, viewBox, zoomAt, handlers } = useMapView()
 
   const time = isNight ? 'night' : 'day' // 낮밤 이미지 파일 이름에 들어가요
-  const amCounted = !(isNight && myStatus === 'sleep') // 밤에 자면 인원수에서 빠져요
+  const amCounted = isVisible(myStatus, isNight, filter) // 안 보이는 상태면 인원수에서 빠져요
+  const showMe = filter === 'all' || filter === myStatus // 밤에 자는 나는 흐리게라도 보여요
 
   // 배율 1.6부터 모든 건물이 있는 지도, 3부터 사람마다 말풍선
   const isDetail = zoom >= detail.detailFromZoom
@@ -87,6 +95,7 @@ export default function CampusMap({ myStatus, myPlaceId, onSelectPlace, isNight 
             spacing={spacing}
             bubbleScale={isClose ? labelScale : null}
             isNight={isNight}
+            filter={filter}
           />
         ))}
 
@@ -98,7 +107,7 @@ export default function CampusMap({ myStatus, myPlaceId, onSelectPlace, isNight 
             <PlaceLabel
               key={place.id}
               place={place}
-              count={countPeople(place.id, isNight) + (isMine && amCounted ? 1 : 0)}
+              count={countPeople(place.id, isNight, filter) + (isMine && amCounted ? 1 : 0)}
               selected={isMine}
               scale={labelScale}
               onSelect={() => onSelectPlace(place.id)}
@@ -107,14 +116,16 @@ export default function CampusMap({ myStatus, myPlaceId, onSelectPlace, isNight 
         })}
 
         {/* 내 캐릭터. key가 바뀌면 지도가 바뀔 때 미끄러지지 않고 바로 옮겨져요 */}
-        <MyCharacter
-          key={isDetail ? 'detail' : 'overview'}
-          status={myStatus}
-          position={myPlace.me}
-          size={characterSize}
-          bubbleScale={labelScale}
-          isNight={isNight}
-        />
+        {showMe && (
+          <MyCharacter
+            key={isDetail ? 'detail' : 'overview'}
+            status={myStatus}
+            position={myPlace.me}
+            size={characterSize}
+            bubbleScale={labelScale}
+            isNight={isNight}
+          />
+        )}
       </svg>
 
       {/* 오른쪽은 패널이 가리니까 캠퍼스가 있는 왼쪽(0.37)을 중심으로 확대해요 */}

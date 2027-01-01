@@ -11,8 +11,9 @@ type Props = {
 
 export default function PlaceLabel({ place, count, selected, scale, onSelect }: Props) {
   const { areas, label, name } = place
+  const isEmpty = count === 0 // 아무도 없으면 숫자를 빼고 이름을 흐리게 해요
   const countText = `${count}명`
-  const width = textWidth(name) + 6 + textWidth(countText) + 24
+  const width = textWidth(name) + 24 + (isEmpty ? 0 : 6 + textWidth(countText))
   const left = -width / 2
 
   return (
@@ -54,20 +55,23 @@ export default function PlaceLabel({ place, count, selected, scale, onSelect }: 
           fontSize={15}
           fontWeight={700}
           fill={selected ? '#2b2a26' : 'var(--text)'}
+          opacity={isEmpty && !selected ? 0.5 : 1}
         >
           {name}
         </text>
-        <text
-          x={left + width - 12}
-          y={15}
-          textAnchor="end"
-          dominantBaseline="middle"
-          fontSize={15}
-          fontWeight={700}
-          fill={selected ? '#4d7a1f' : 'var(--count)'}
-        >
-          {countText}
-        </text>
+        {!isEmpty && (
+          <text
+            x={left + width - 12}
+            y={15}
+            textAnchor="end"
+            dominantBaseline="middle"
+            fontSize={15}
+            fontWeight={700}
+            fill={selected ? '#4d7a1f' : 'var(--count)'}
+          >
+            {countText}
+          </text>
+        )}
       </g>
     </g>
   )

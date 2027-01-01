@@ -9,6 +9,9 @@
   --label: #ffffff;
   --label-hover: #fff3c4;
   --count: #4d7a1f;
+  --picked: #2b2a26;
+  --picked-text: #ffffff;
+  --picked-count: #ffe27a;
 }
 
 /* 밤 색: 이름은 같고 값만 바뀌어요 */
@@ -22,6 +25,9 @@
   --label: #232b57;
   --label-hover: #39447a;
   --count: #ffe27a;
+  --picked: #ffe27a;
+  --picked-text: #2b2a26;
+  --picked-count: #2b2a26;
 }
 
 body {

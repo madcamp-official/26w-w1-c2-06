@@ -2,7 +2,12 @@ import Glow from "./Glow";
 import { statusLabels } from "../status/statusList";
 import layout from "./map-layout.json";
 import type { Point } from "./mapPlaces";
-import { getVisibleCounts, glowingStatuses, type Status } from "./mockData";
+import {
+  getVisibleCounts,
+  glowingStatuses,
+  type Filter,
+  type Status,
+} from "./mockData";
 import { textWidth } from "./textWidth";
 
 const variants: Record<Status, number> = {
@@ -20,6 +25,7 @@ type Props = {
   spacing: Point; // 사람 사이 간격의 배율
   bubbleScale: number | null; // null이면 말풍선을 숨겨요
   isNight: boolean;
+  filter: Filter;
 };
 
 export default function CharacterGroup({
@@ -29,8 +35,9 @@ export default function CharacterGroup({
   spacing,
   bubbleScale,
   isNight,
+  filter,
 }: Props) {
-  const counts = getVisibleCounts(placeId, isNight);
+  const counts = getVisibleCounts(placeId, isNight, filter);
   const people = (Object.keys(counts) as Status[]).flatMap((status) =>
     Array.from({ length: counts[status] ?? 0 }, (_, i) => ({
       status,
@@ -71,7 +78,6 @@ export default function CharacterGroup({
               width={width}
               height={height}
               preserveAspectRatio="xMidYMax meet"
-              opacity={isNight && status === "off" ? 0.55 : 1}
             />
             {bubbleScale !== null && (
               <g
