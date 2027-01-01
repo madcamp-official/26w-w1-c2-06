@@ -4,7 +4,7 @@
 
 @server = http://localhost:3000
 
-### 1. 로그인하지 않고 지도 보기: 401이 나오면 맞아요
+### 1. 로그인하지 않고 지도 보기: 200. 보는 것은 누구나 돼요
 GET {{server}}/api/map
 
 ### 2. 1번 사용자로 지도 보기: 200
@@ -18,6 +18,27 @@ x-dev-user: 2
 
 { "placeId": "n1", "status": "study", "mood": "hungry" }
 
-### 4. 다시 1번 사용자로 지도 보기: others에 방금 남긴 2번 사용자가 한 명으로 보여요
+### 4. 다시 1번 사용자로 지도 보기: others에 방금 남긴 2번 사용자(라면러버)가 보여요
 GET {{server}}/api/map
 x-dev-user: 1
+
+### 5. 모집 중인 모임 목록 (로그인 안 함): 모집 중과 확정 모임 3개
+GET {{server}}/api/meetings
+
+### 6. 1번 사용자로 목록 보기: myRole이 member나 host로 바뀐 모임이 있어요
+GET {{server}}/api/meetings
+x-dev-user: 1
+
+### 7. 지난 모임 목록: 무산된 모임과 어제 끝난 모임 2개
+GET {{server}}/api/meetings/past
+
+### 8. 확정된 3번 모임을 참여자(1번)가 보기: name에 실명이 나와요
+GET {{server}}/api/meetings/3
+x-dev-user: 1
+
+### 9. 같은 모임을 참여하지 않은 사람(2번)이 보기: name이 모두 null이에요
+GET {{server}}/api/meetings/3
+x-dev-user: 2
+
+### 10. 없는 모임 보기: 404
+GET {{server}}/api/meetings/999
