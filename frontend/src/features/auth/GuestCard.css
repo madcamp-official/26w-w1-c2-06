@@ -1,0 +1,60 @@
+.guest-card {
+  display: grid;
+  justify-items: center;
+  margin-bottom: 12px;
+  padding: 22px 20px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.guest-card div {
+  display: flex;
+  gap: 6px;
+}
+
+.guest-card img {
+  width: 76px;
+}
+
+.guest-card h2 {
+  margin: 12px 0 0;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.guest-card p {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.guest-card .guest-card-login {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  border: 1.5px solid #2b2a26;
+  border-radius: 25px;
+  background: #ffe27a;
+  color: #2b2a26;
+  font-size: 16.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.guest-card small {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.guest-card small a {
+  color: var(--text);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}

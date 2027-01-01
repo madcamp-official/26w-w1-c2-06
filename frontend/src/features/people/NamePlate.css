@@ -1,0 +1,45 @@
+.name-plate rect {
+  fill: #ffffff;
+  fill-opacity: 0.93;
+}
+
+.name-plate text {
+  fill: #2b2a26;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.name-plate .name-plate-team {
+  fill: #5c5a52;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+:root[data-theme='night'] .name-plate rect {
+  fill: #151b3d;
+}
+
+:root[data-theme='night'] .name-plate text {
+  fill: #f3f1e4;
+}
+
+:root[data-theme='night'] .name-plate .name-plate-team {
+  fill: #c5cae6;
+}
+
+/* 내 이름표는 낮과 밤 모두 노란색 */
+:root .name-plate.mine rect {
+  fill: #ffe27a;
+  fill-opacity: 1;
+  stroke: #2b2a26;
+  stroke-width: 1.5;
+}
+
+:root .name-plate.mine text {
+  fill: #2b2a26;
+}
+
+:root .name-plate.mine .name-plate-team {
+  fill: #5c5a52;
+}

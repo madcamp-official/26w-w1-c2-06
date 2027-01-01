@@ -1,0 +1,65 @@
+.status-filter {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.status-filter h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 2px 14px 2px 10px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filter-row img {
+  width: 30px;
+  height: 32px;
+  object-fit: contain;
+}
+
+/* 인원수는 오른쪽 끝으로 */
+.filter-row strong {
+  margin-left: auto;
+  color: var(--count);
+}
+
+.filter-row:hover {
+  background: var(--button);
+}
+
+/* 지금 골라 보는 상태 */
+.filter-row[aria-pressed='true'] {
+  background: var(--picked);
+  color: var(--picked-text);
+}
+
+.filter-row[aria-pressed='true'] strong {
+  color: var(--picked-count);
+}
+
+/* 전체 아이콘은 검은 그림이라 어두운 배경에서는 밝게 뒤집어요 */
+.filter-row[aria-pressed='true'] .filter-all-icon,
+:root[data-theme='night'] .filter-row[aria-pressed='false'] .filter-all-icon {
+  filter: invert(1);
+}
+
+:root[data-theme='night'] .filter-row[aria-pressed='true'] .filter-all-icon {
+  filter: none;
+}

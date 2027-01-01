@@ -1,0 +1,63 @@
+.mood-picker {
+  margin-top: 12px;
+  padding: 12px 16px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.mood-picker h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+/* 한 줄에 4개씩 두 줄 */
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.mood-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 0;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mood-button img {
+  width: 38px;
+  height: 38px;
+}
+
+.mood-button[aria-pressed='false']:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+
+/* 캠퍼스 밖에서는 지도에 안 보이니까 고를 수 없어요 */
+.mood-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 지금 고른 이모티콘 */
+.mood-button[aria-pressed='true'] {
+  border-color: #2b2a26;
+  background: #ffe27a;
+  color: #2b2a26;
+}
+
+.mood-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}

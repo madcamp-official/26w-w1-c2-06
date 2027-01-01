@@ -1,0 +1,144 @@
+.meeting-scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  height: 372px;
+  padding: 0 66px 22px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 26px;
+  background: url('/assets/moim/detail-scene.webp') center bottom / cover
+    no-repeat;
+}
+
+:root[data-theme='night'] .meeting-scene {
+  background-image: url('/assets/moim/detail-scene-night.webp');
+}
+
+.scene-stage {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.scene-seats {
+  display: flex;
+}
+
+.scene-seats > div {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 그림 양옆의 빈 곳만큼 살짝 겹쳐요 */
+.scene-seats img {
+  display: block;
+  width: calc(100% + 10px);
+  margin: 0 -5px;
+}
+
+/* 발밑의 분반과 닉네임 */
+.scene-seats p {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 42px;
+  margin: 2px 0 0;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.scene-seats small {
+  color: #45433c;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.scene-seats strong {
+  font-size: 16.5px;
+  line-height: 22px;
+}
+
+/* 자리가 많으면 글자를 줄이고, 긴 닉네임은 두 줄로 나눠요 */
+.scene-seats.crowded small {
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.scene-seats.crowded strong {
+  font-size: 13.5px;
+  line-height: 17px;
+}
+
+:root[data-theme='night'] .scene-seats small {
+  color: #d3d8f0;
+}
+
+/* 머리 위 말풍선 */
+.scene-seats span {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 1;
+  padding: 1px 12px 3px;
+  border: 1.5px solid #2b2a26;
+  border-radius: 15px;
+  background: #ffe27a;
+  color: #2b2a26;
+  font: 700 20px/25px var(--title-font);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* 말풍선 꼬리 */
+.scene-seats span::after {
+  position: absolute;
+  bottom: -5.5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: solid #2b2a26;
+  border-width: 0 1.5px 1.5px 0;
+  background: inherit;
+  content: '';
+  transform: rotate(45deg);
+}
+
+/* 무산된 모임은 캐릭터를 회색으로 */
+.meeting-scene.canceled img {
+  filter: grayscale(1);
+}
+
+/* 점선 빈자리는 어두운 색이라 밤에는 밝게 해요 */
+:root[data-theme='night'] .scene-seats img[src*='seat-'] {
+  filter: brightness(2);
+}
+
+@media (max-width: 560px) {
+  .meeting-scene {
+    height: 300px;
+    padding: 0 20px 20px;
+  }
+
+  .scene-seats small,
+  .scene-seats.crowded small {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .scene-seats strong,
+  .scene-seats.crowded strong {
+    font-size: 12.5px;
+    line-height: 16px;
+  }
+
+  .scene-seats span {
+    padding: 0 8px 2px;
+    font-size: 16px;
+    line-height: 20px;
+  }
+}
