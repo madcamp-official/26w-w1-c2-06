@@ -7,7 +7,10 @@ erDiagram
     User ||--o{ StatusLog : "한 사람이 기록을 여러 개 가짐"
     User {
         int id PK "사용자 번호"
-        varchar googleId UK "구글 로그인용, 아직 비어 있음"
+        varchar loginId UK "로그인 아이디"
+        varchar passwordHash "알아볼 수 없게 바꾼 비밀번호"
+        varchar googleId UK "구글로 가입한 사람만"
+        varchar nickname UK "지도에 보이는 이름"
         varchar name "이름"
         int classNo "분반 1, 2, 3"
         datetime createdAt "가입 시각"
@@ -28,7 +31,10 @@ erDiagram
 | 칸 | 자료형 | 설명 |
 |---|---|---|
 | id | INT | 사용자 번호 (PK) |
-| googleId | VARCHAR | 구글 로그인용. 로그인을 만들기 전이라 비어 있음 |
+| loginId | VARCHAR | 로그인 아이디. 구글로 가입하면 비어 있음 |
+| passwordHash | VARCHAR | 비밀번호를 알아볼 수 없게 바꾼 글자. 구글로 가입하면 비어 있음 |
+| googleId | VARCHAR | 구글로 가입한 사람만 있음 |
+| nickname | VARCHAR | 지도에서 모두에게 보이는 이름. 겹칠 수 없음 |
 | name | VARCHAR | 이름. 지도에는 보내지 않음 |
 | classNo | INT | 분반 (1, 2, 3) |
 | createdAt | DATETIME | 가입 시각 |

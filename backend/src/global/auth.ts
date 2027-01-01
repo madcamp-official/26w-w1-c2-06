@@ -1,4 +1,4 @@
-import type { RequestHandler, Response } from 'express'
+import type { Request, RequestHandler, Response } from 'express'
 import { prisma } from './db.ts'
 import { HttpError } from './http.ts'
 
@@ -13,12 +13,18 @@ async function findDevUser(header: string | undefined) {
   return prisma.user.findUnique({ where: { id } })
 }
 
+// 누가 보낸 요청인지. 로그인 안 했으면 null이에요
+export async function findUserId(req: Request) {
+  const user = await findDevUser(req.get('x-dev-user'))
+  return user?.id ?? null
+}
+
 // 로그인한 사람만 지나가게 해요. 구글 로그인을 만들면 findDevUser만 바꾸면 돼요.
 export const requireUser: RequestHandler = async (req, res, next) => {
-  const user = await findDevUser(req.get('x-dev-user'))
-  if (!user) throw new HttpError(401, '로그인이 필요합니다.')
+  const userId = await findUserId(req)
+  if (userId === null) throw new HttpError(401, '로그인이 필요합니다.')
 
-  res.locals.userId = user.id
+  res.locals.userId = userId
   next()
 }
 

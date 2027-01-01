@@ -16,7 +16,8 @@ npm test           # 자동 검사
 
 | 요청 | 하는 일 | 보낼 내용 |
 |---|---|---|
-| `GET /api/map` | 나를 뺀 사람들의 건물·분반·상태·기분별 인원(`others`)과 내 상태(`me`) | |
+| `GET /api/map` | 나를 뺀 사람들의 분반·닉네임·건물·상태·기분(`others`)과 내 상태(`me`). 로그인 안 해도 볼 수 있어요 | |
+| `GET /api/map/live` | 지도가 바뀔 때마다 알림 받기(SSE). 알림이 오면 `GET /api/map`을 다시 불러요 | |
 | `PUT /api/me/status` | 상태 남기기·바꾸기. 같은 값을 다시 보내면 끝 시간 연장 | `{ "placeId": "n1", "status": "study", "mood": "hungry" }` |
 | `DELETE /api/me/status` | 지도에서 지우기 (기록은 남아요) | |
 

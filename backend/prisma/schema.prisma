@@ -9,12 +9,15 @@ datasource db {
 }
 
 model User {
-  id        Int         @id @default(autoincrement())
-  googleId  String?     @unique // 구글 로그인을 만들면 채워요
-  name      String // 실명. 지도 API에서는 절대 내보내지 않아요
-  classNo   Int // 분반 1, 2, 3
-  createdAt DateTime    @default(now())
-  logs      StatusLog[]
+  id           Int         @id @default(autoincrement())
+  loginId      String?     @unique @db.VarChar(20) // 구글로 가입한 사람은 비어 있어요
+  passwordHash String?     @db.VarChar(255) // 비밀번호를 알아볼 수 없게 바꾼 글자. 그대로 저장하면 안 돼요
+  googleId     String?     @unique // 구글로 가입한 사람만 있어요
+  nickname     String      @unique @db.VarChar(20) // 지도에서 모두에게 보여요
+  name         String // 실명. 지도 API에서는 절대 내보내지 않아요
+  classNo      Int // 분반 1, 2, 3
+  createdAt    DateTime    @default(now())
+  logs         StatusLog[]
 }
 
 // 누가 언제부터 언제까지 어디서 무엇을 했는지. 한 줄이 한 구간이에요.
