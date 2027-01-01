@@ -1,0 +1,128 @@
+.team-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.team-picker button {
+  height: 58px;
+  border: 1.5px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 17.5px sans-serif;
+  cursor: pointer;
+}
+
+.team-picker button[aria-pressed='true'] {
+  border-color: #2b2a26;
+  background: #ffe27a;
+  color: #2b2a26;
+  font-weight: 700;
+}
+
+/* 입력 칸 안의 중복 확인 버튼 */
+.check-button {
+  flex: none;
+  height: 38px;
+  margin-right: -8px;
+  padding: 0 14px;
+  border: 1.5px solid #2b2a26;
+  border-radius: 12px;
+  background: #ffe27a;
+  color: #2b2a26;
+  font: 700 15px sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.check-button:disabled {
+  border-color: var(--past-line);
+  background: var(--button);
+  color: var(--muted);
+  cursor: default;
+}
+
+.check-button.done {
+  border-color: transparent;
+  background: var(--good);
+  color: var(--good-text);
+}
+
+/* 입력 칸 아래의 설명 */
+.profile-hint {
+  display: block;
+  margin: 9px 2px 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.profile-hint:empty {
+  margin: 0;
+}
+
+.profile-hint.good {
+  color: var(--good-text);
+  font-weight: 600;
+}
+
+.profile-hint.wrong {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* 오른쪽 미리보기 */
+.profile-preview {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  box-sizing: border-box;
+  height: 335px;
+  margin-bottom: 24px;
+  padding-top: 42px;
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(var(--panel) 62%, var(--grass) 62%);
+}
+
+.profile-preview img {
+  width: 172px;
+  margin: 0 0 8px;
+}
+
+.profile-plate {
+  display: grid;
+  justify-items: center;
+  min-width: 70px;
+  padding: 5px 14px 6px;
+  border-radius: 12px;
+  background: #fffffff0;
+  color: #2b2a26;
+  white-space: nowrap;
+}
+
+.profile-plate small {
+  color: #5c5a52;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.profile-plate strong {
+  font-size: 19px;
+  line-height: 25px;
+}
+
+.profile-plate.blank {
+  opacity: 0.65;
+}
+
+:root[data-theme='night'] .profile-plate {
+  background: #151b3df0;
+  color: #f3f1e4;
+}
+
+:root[data-theme='night'] .profile-plate small {
+  color: #c5cae6;
+}

@@ -1,0 +1,119 @@
+.meeting-page {
+  padding-bottom: 48px;
+}
+
+/* 가운데에 최대 1200px 너비로 모아요 */
+.meeting-wrap {
+  width: min(1200px, 100% - 48px);
+  margin: 0 auto;
+}
+
+/* 언덕 그림이 있는 윗부분 */
+.meeting-header {
+  height: 228px;
+  margin-bottom: 24px;
+  background: url('/assets/moim/header-list.webp') center / cover no-repeat;
+}
+
+:root[data-theme='night'] .meeting-header {
+  background-image: url('/assets/moim/header-list-night.webp');
+}
+
+.meeting-header .meeting-wrap {
+  position: relative;
+  height: 100%;
+}
+
+.meeting-header h1 {
+  margin: 0;
+  padding-top: 32px;
+  font: 700 40px/46px var(--title-font);
+}
+
+.meeting-header p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.meeting-tabs {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+}
+
+.meeting-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 46px;
+  padding: 0 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 26px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.meeting-tabs strong {
+  color: var(--count);
+}
+
+/* 지금 보고 있는 탭 */
+.meeting-tabs a.active {
+  background: var(--picked);
+  color: var(--picked-text);
+}
+
+.meeting-tabs a.active strong {
+  color: var(--picked-count);
+}
+
+.meeting-tabs .new-meeting {
+  height: 52px;
+  margin-left: auto;
+  border-color: #2b2a26;
+  background: #ffe27a;
+  color: #2b2a26;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.meeting-page h2 {
+  margin: 24px 4px 10px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* 창 너비에 맞춰 한 줄에 3개, 2개, 1개로 바뀌어요 */
+.meeting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: 22px;
+}
+
+.meeting-empty {
+  padding: 60px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .meeting-tabs a {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .meeting-tabs .new-meeting {
+    font-size: 15px;
+  }
+}

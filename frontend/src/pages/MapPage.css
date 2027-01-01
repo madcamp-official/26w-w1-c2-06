@@ -1,0 +1,21 @@
+.map-page {
+  position: relative;
+}
+
+/* 지도 오른쪽 빈 곳 위에 패널을 올려요 */
+.map-panel {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 24%;
+  min-width: 260px;
+}
+
+/* 창이 좁으면 패널을 지도 아래로 내려요 */
+@media (max-width: 1000px) {
+  .map-panel {
+    position: static;
+    width: auto;
+    padding: 16px;
+  }
+}
