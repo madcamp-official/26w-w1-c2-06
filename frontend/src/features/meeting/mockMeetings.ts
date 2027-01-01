@@ -1,3 +1,4 @@
+import type { Me } from "../people/profile";
 import { getMeetingStatus } from "./meetingStatus";
 import { koreaTime } from "./meetingTime";
 
@@ -192,6 +193,11 @@ export function addMeeting(newMeeting: NewMeeting) {
 
 export function findMeeting(id: number) {
   return mockMeetings.find((meeting) => meeting.id === id);
+}
+
+// 로그인 전이면 내가 만들거나 참여한 모임도 남의 모임처럼 보여요
+export function seenBy(me: Me | null, meeting: Meeting): Meeting {
+  return me ? meeting : { ...meeting, myRole: null };
 }
 
 // 모임 하나를 바꾼 것으로 갈아 끼워요

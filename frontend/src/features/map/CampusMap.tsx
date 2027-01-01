@@ -1,4 +1,5 @@
 import type { Mood } from "../mood/moodList";
+import type { Me } from "../people/profile";
 import BuildingName from "./BuildingName";
 import CharacterGroup from "./CharacterGroup";
 import { GlowGradient } from "./Glow";
@@ -6,7 +7,13 @@ import MyCharacter from "./MyCharacter";
 import PlaceLabel from "./PlaceLabel";
 import detail from "./detail-layout.json";
 import layout from "./map-layout.json";
-import { detailPlaces, otherBuildings, overviewPlaces } from "./mapPlaces";
+import { getCloseSpacing, isNameCovered } from "./closeLayout";
+import {
+  closePlaces,
+  detailPlaces,
+  otherBuildings,
+  overviewPlaces,
+} from "./mapPlaces";
 import {
   getVisibleCounts,
   isVisible,
@@ -17,6 +24,7 @@ import { useMapView } from "./useMapView";
 import "./CampusMap.css";
 
 type Props = {
+  me: Me | null; // 로그인 전이면 null
   myStatus: Status;
   myMood: Mood | null;
   myPlaceId: string | null; // 캠퍼스 밖이면 null이고, 내 캐릭터를 그리지 않아요
@@ -36,6 +44,7 @@ function countPeople(placeId: string, isNight: boolean, filter: Filter) {
 }
 
 export default function CampusMap({
+  me,
   myStatus,
   myMood,
   myPlaceId,
@@ -50,18 +59,36 @@ export default function CampusMap({
   const amCounted = isVisible(myStatus, isNight, filter); // 안 보이는 상태면 인원수에서 빠져요
   const showMe = filter === "all" || filter === myStatus; // 밤에 자는 나는 흐리게라도 보여요
 
-  // 배율 1.6부터 모든 건물이 있는 지도, 3부터 사람마다 말풍선
+  // 배율 1.6부터 모든 건물이 있는 지도, 3부터 사람마다 말풍선과 이름표
   const isDetail = zoom >= detail.detailFromZoom;
   const isClose = zoom >= detail.closeFromZoom;
 
-  const places = isDetail ? detailPlaces : overviewPlaces;
-  const myPlace = places.find((place) => place.id === myPlaceId);
+  let places = overviewPlaces;
+  if (isDetail) places = detailPlaces;
+  if (isClose) places = closePlaces;
+
+  // 로그인 전에는 내 캐릭터가 없어요
+  const mySpotId = me ? myPlaceId : null;
+  const myPlace = places.find((place) => place.id === mySpotId);
   const characterSize = isDetail ? detail.character : layout.character;
   const labelScale = (isDetail ? 0.87 : 1) / zoom;
 
   let spacing = { x: 1, y: 1 };
   if (isDetail) spacing = detail.crowdSlotScale;
-  if (isClose) spacing = detail.closeSlotScale;
+  if (isClose) spacing = getCloseSpacing(zoom);
+
+  // 가까이 보면 사람에게 가려지는 건물 이름은 숨겨요
+  const people = isClose
+    ? places.flatMap(({ id, crowd }) =>
+        layout.crowdSlots
+          .slice(0, countPeople(id, isNight, filter))
+          .map((slot) => ({
+            x: crowd.x + slot.x * spacing.x,
+            y: crowd.y + slot.y * spacing.y,
+          })),
+      )
+    : [];
+  if (isClose && showMe && myPlace) people.push(myPlace.me);
 
   return (
     <div className="campus-map">
@@ -98,7 +125,11 @@ export default function CampusMap({
         {/* 나머지 건물 이름: 확대할수록 더 많이 보여요 */}
         {isDetail &&
           otherBuildings
-            .filter((building) => zoom >= building.minZoom)
+            .filter(
+              (building) =>
+                zoom >= building.minZoom &&
+                !isNameCovered(building, people, labelScale),
+            )
             .map((building) => (
               <BuildingName
                 key={building.id}
@@ -124,7 +155,7 @@ export default function CampusMap({
 
         {/* 주요 건물의 클릭 영역과 이름표 */}
         {places.map((place) => {
-          const isMine = place.id === myPlaceId;
+          const isMine = place.id === mySpotId;
 
           return (
             <PlaceLabel
@@ -136,21 +167,23 @@ export default function CampusMap({
               }
               selected={isMine}
               scale={labelScale}
-              onSelect={() => onSelectPlace(place.id)}
+              onSelect={me ? () => onSelectPlace(place.id) : null}
             />
           );
         })}
 
         {/* 내 캐릭터. key가 바뀌면 지도가 바뀔 때 미끄러지지 않고 바로 옮겨져요 */}
-        {showMe && myPlace && (
+        {me && showMe && myPlace && (
           <MyCharacter
             key={isDetail ? "detail" : "overview"}
+            me={me}
             status={myStatus}
             mood={myMood}
             position={myPlace.me}
             size={characterSize}
             bubbleScale={labelScale}
             isNight={isNight}
+            showName={isClose}
           />
         )}
       </svg>

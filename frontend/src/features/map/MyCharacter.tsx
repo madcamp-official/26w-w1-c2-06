@@ -1,26 +1,32 @@
 import Glow from "./Glow";
 import MoodBadge from "../mood/MoodBadge";
 import type { Mood } from "../mood/moodList";
+import NamePlate from "../people/NamePlate";
+import type { Me } from "../people/profile";
 import { statusLabels } from "../status/statusList";
 import type { Point } from "./mapPlaces";
 import { glowingStatuses, type Status } from "./mockData";
 
 type Props = {
+  me: Me;
   status: Status;
   mood: Mood | null;
   position: Point;
   size: { width: number; height: number };
   bubbleScale: number;
   isNight: boolean;
+  showName: boolean;
 };
 
 export default function MyCharacter({
+  me,
   status,
   mood,
   position,
   size,
   bubbleScale,
   isNight,
+  showName,
 }: Props) {
   const { width, height } = size;
   const text = `나 · ${statusLabels[status]}`;
@@ -47,6 +53,9 @@ export default function MyCharacter({
         height={height}
         opacity={isAsleep ? 0.55 : 1}
       />
+
+      {/* 발밑 이름표 */}
+      {showName && <NamePlate person={me} scale={bubbleScale} isMine />}
 
       {/* 기분 이모티콘 */}
       {mood && <MoodBadge mood={mood} characterSize={size} ratio={0.7} />}

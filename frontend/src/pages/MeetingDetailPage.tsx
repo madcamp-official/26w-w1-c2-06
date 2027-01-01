@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import ConfirmDialog from "../components/ConfirmDialog";
+import LoginDialog from "../features/auth/LoginDialog";
 import type { Status } from "../features/map/mockData";
 import { getMeetingMessage } from "../features/meeting/meetingMessage";
 import MeetingScene from "../features/meeting/MeetingScene";
@@ -12,20 +13,24 @@ import {
   isPast,
   joinMeeting,
   leaveMeeting,
+  seenBy,
 } from "../features/meeting/mockMeetings";
+import type { Me } from "../features/people/profile";
 import "./MeetingListPage.css"; // meeting-page, meeting-wrap을 같이 써요
 import "./MeetingDetailPage.css";
 
 const MAX_DIALOG_SEATS = 4; // 삭제 확인 창에 한 줄로 들어가는 자리 수
 
 type Props = {
+  me: Me | null; // 로그인 전이면 null
   myStatus: Status;
 };
 
-export default function MeetingDetailPage({ myStatus }: Props) {
+export default function MeetingDetailPage({ me, myStatus }: Props) {
   const navigate = useNavigate();
   const { meetingId } = useParams(); // 주소의 /meetings/1에서 1
-  const [meeting, setMeeting] = useState(() => findMeeting(Number(meetingId)));
+  const [found, setMeeting] = useState(() => findMeeting(Number(meetingId)));
+  const meeting = found && seenBy(me, found);
   const [isAsking, setIsAsking] = useState(false); // 확인 창이 열려 있는지
   const [, setNow] = useState(0);
 
@@ -76,7 +81,8 @@ export default function MeetingDetailPage({ myStatus }: Props) {
   const neededAfterLeave = minPeople - countAfterLeave;
 
   function handleJoin() {
-    if (meeting) setMeeting(joinMeeting(meeting));
+    if (!me) setIsAsking(true); // 로그인 안내 창을 열어요
+    else if (meeting) setMeeting(joinMeeting(meeting));
   }
 
   function handleLeave() {
@@ -97,7 +103,7 @@ export default function MeetingDetailPage({ myStatus }: Props) {
           모임 목록
         </Link>
 
-        <MeetingScene meeting={meeting} myStatus={myStatus} />
+        <MeetingScene meeting={meeting} me={me} myStatus={myStatus} />
 
         <aside className="detail-panel">
           <dl>
@@ -153,6 +159,15 @@ export default function MeetingDetailPage({ myStatus }: Props) {
           <p>{content}</p>
         </div>
       </div>
+
+      {isAsking && isRecruiting && !me && (
+        <LoginDialog
+          title="로그인하고 참여해요"
+          text="로그인하면 이 모임으로 바로 돌아와요."
+          from={`/meetings/${meeting.id}`}
+          onClose={() => setIsAsking(false)}
+        />
+      )}
 
       {isAsking && isRecruiting && myRole === "member" && (
         <ConfirmDialog

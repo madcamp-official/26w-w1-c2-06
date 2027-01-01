@@ -6,7 +6,7 @@ type Props = {
   count: number
   selected: boolean
   scale: number
-  onSelect: () => void
+  onSelect: (() => void) | null // 로그인 전이면 null이고, 누를 수 없어요
 }
 
 export default function PlaceLabel({ place, count, selected, scale, onSelect }: Props) {
@@ -18,14 +18,14 @@ export default function PlaceLabel({ place, count, selected, scale, onSelect }: 
 
   return (
     <g
-      className="place"
-      role="button"
-      tabIndex={0}
+      className={onSelect ? 'place' : 'place readonly'}
+      role={onSelect ? 'button' : 'img'}
+      tabIndex={onSelect ? 0 : undefined}
       aria-label={`${name}, ${countText}`}
-      aria-pressed={selected}
-      onClick={onSelect}
+      aria-pressed={onSelect ? selected : undefined}
+      onClick={onSelect ?? undefined}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (onSelect && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault()
           onSelect()
         }

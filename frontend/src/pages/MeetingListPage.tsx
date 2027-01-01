@@ -1,16 +1,21 @@
+import { useState, type MouseEvent } from "react";
 import { Link, NavLink } from "react-router";
+import LoginDialog from "../features/auth/LoginDialog";
 import type { Status } from "../features/map/mockData";
 import MeetingCard from "../features/meeting/MeetingCard";
 import { formatDay } from "../features/meeting/meetingTime";
 import {
   getOpenMeetings,
   getPastMeetings,
+  seenBy,
   type Meeting,
 } from "../features/meeting/mockMeetings";
+import type { Me } from "../features/people/profile";
 import "./MeetingListPage.css";
 
 type Props = {
   tab: "open" | "closed"; // 모집 중, 지난 모임
+  me: Me | null; // 로그인 전이면 null
   myStatus: Status;
 };
 
@@ -24,10 +29,18 @@ function groupByDay(meetings: Meeting[]) {
   return Object.entries(groups);
 }
 
-export default function MeetingListPage({ tab, myStatus }: Props) {
-  const openMeetings = getOpenMeetings();
-  const pastMeetings = getPastMeetings();
+export default function MeetingListPage({ tab, me, myStatus }: Props) {
+  const [isAsking, setIsAsking] = useState(false); // 로그인 안내 창이 열려 있는지
+  const openMeetings = getOpenMeetings().map((meeting) => seenBy(me, meeting));
+  const pastMeetings = getPastMeetings().map((meeting) => seenBy(me, meeting));
   const isOpen = tab === "open";
+
+  // 로그인 전이면 만들기 화면으로 가지 않고 로그인 안내 창을 열어요
+  function handleNew(event: MouseEvent) {
+    if (me) return;
+    event.preventDefault();
+    setIsAsking(true);
+  }
 
   return (
     <main className="meeting-page">
@@ -42,7 +55,11 @@ export default function MeetingListPage({ tab, myStatus }: Props) {
             </NavLink>
             <NavLink to="/meetings/past">지난 모임</NavLink>
             {isOpen && (
-              <Link to="/meetings/new" className="new-meeting">
+              <Link
+                to="/meetings/new"
+                className="new-meeting"
+                onClick={handleNew}
+              >
                 <img src="/assets/icons/plus.svg" alt="" />
                 모임 만들기
               </Link>
@@ -89,6 +106,15 @@ export default function MeetingListPage({ tab, myStatus }: Props) {
           ))
         )}
       </div>
+
+      {isAsking && (
+        <LoginDialog
+          title="로그인하고 만들어요"
+          text="로그인하면 모임 만들기로 바로 가요."
+          from="/meetings/new"
+          onClose={() => setIsAsking(false)}
+        />
+      )}
     </main>
   );
 }

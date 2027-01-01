@@ -1,13 +1,18 @@
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import type { Status } from "../features/map/mockData";
+import type { Me } from "../features/people/profile";
 import { statusLabels } from "../features/status/statusList";
 import "./TopNav.css";
 
 type Props = {
+  me: Me | null; // 로그인 전이면 null
   myStatus: Status;
+  onLogOut: () => void;
 };
 
-export default function TopNav({ myStatus }: Props) {
+export default function TopNav({ me, myStatus, onLogOut }: Props) {
+  const { pathname } = useLocation(); // 로그인하면 보던 화면으로 돌아와요
+
   return (
     <header className="top-nav">
       <Link to="/" className="top-nav-logo">
@@ -26,10 +31,19 @@ export default function TopNav({ myStatus }: Props) {
         </NavLink>
       </nav>
 
-      <div className="top-nav-me">
-        <img src={`/assets/characters/${myStatus}-1.svg`} alt="" />
-        <span>나 · {statusLabels[myStatus]}</span>
-      </div>
+      {me ? (
+        <div className="top-nav-me">
+          <img src={`/assets/characters/${myStatus}-1.svg`} alt="" />
+          <span>
+            {me.nickname} · {statusLabels[myStatus]}
+          </span>
+          <button onClick={onLogOut}>로그아웃</button>
+        </div>
+      ) : (
+        <Link to="/login" state={{ from: pathname }} className="top-nav-login">
+          로그인
+        </Link>
+      )}
     </header>
   );
 }

@@ -62,7 +62,12 @@
   outline: none;
 }
 
-.place:not([aria-pressed='true']):hover .place-label {
+/* 로그인 전에는 건물을 고를 수 없어요 */
+.place.readonly {
+  cursor: inherit;
+}
+
+.place:not(.readonly, [aria-pressed='true']):hover .place-label {
   fill: var(--label-hover);
 }
 

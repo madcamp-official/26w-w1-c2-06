@@ -32,7 +32,7 @@ export function getMeetingMessage(meeting: Meeting): MeetingMessage {
       tone: "good",
       title: `${participantCount}명으로 확정됐어요`,
       detail: myRole
-        ? "시간에 맞춰 모임 장소에서 만나요"
+        ? "이제 같이 하는 사람끼리 이름이 보여요"
         : "확정 시간이 지나 모집이 끝났어요",
     };
 

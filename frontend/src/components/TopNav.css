@@ -65,6 +65,36 @@
   height: 45px;
 }
 
+.top-nav-me button {
+  height: 34px;
+  margin-left: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--button);
+  color: var(--muted);
+  font: 600 14px sans-serif;
+  cursor: pointer;
+}
+
+.top-nav-me button:hover {
+  background: var(--button-hover);
+}
+
+.top-nav-login {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin-left: auto;
+  padding: 0 24px;
+  border-radius: 22px;
+  background: var(--picked);
+  color: var(--picked-text);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 /* 창이 좁을 때 */
 @media (max-width: 760px) {
   .top-nav {
@@ -78,6 +108,10 @@
 
   .top-nav-menu a {
     padding: 0 12px;
+  }
+
+  .top-nav-login {
+    padding: 0 16px;
   }
 
   .top-nav-me span {

@@ -3,8 +3,8 @@
   flex-direction: column;
   justify-content: flex-end;
   box-sizing: border-box;
-  height: 330px;
-  padding: 0 66px 28px;
+  height: 372px;
+  padding: 0 66px 22px;
   overflow: hidden;
   border: 1.5px solid var(--line);
   border-radius: 26px;
@@ -36,6 +36,45 @@
   display: block;
   width: calc(100% + 10px);
   margin: 0 -5px;
+}
+
+/* 발밑의 분반과 닉네임 */
+.scene-seats p {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 42px;
+  margin: 2px 0 0;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.scene-seats small {
+  color: #45433c;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.scene-seats strong {
+  font-size: 16.5px;
+  line-height: 22px;
+}
+
+/* 자리가 많으면 글자를 줄이고, 긴 닉네임은 두 줄로 나눠요 */
+.scene-seats.crowded small {
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.scene-seats.crowded strong {
+  font-size: 13.5px;
+  line-height: 17px;
+}
+
+:root[data-theme='night'] .scene-seats small {
+  color: #d3d8f0;
 }
 
 /* 머리 위 말풍선 */
@@ -81,8 +120,20 @@
 
 @media (max-width: 560px) {
   .meeting-scene {
-    height: 250px;
+    height: 300px;
     padding: 0 20px 20px;
+  }
+
+  .scene-seats small,
+  .scene-seats.crowded small {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .scene-seats strong,
+  .scene-seats.crowded strong {
+    font-size: 12.5px;
+    line-height: 16px;
   }
 
   .scene-seats span {

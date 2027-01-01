@@ -83,6 +83,37 @@ export const detailPlaces: MapPlace[] = layout.places.map((place) => {
 // 이름표가 바로 아래 건물의 클릭 영역에 덮이지 않게, 위쪽 건물을 나중에 그려요
 detailPlaces.sort((a, b) => b.label.y - a.label.y)
 
+// 배율 3부터는 말풍선과 이름표까지 보여서 자리가 더 필요해요.
+// 건물이나 다른 무리와 겹치는 곳만 무리를 옮겨요
+const closeShifts: Record<string, Point> = {
+  'dorm-north': { x: -76, y: -20 },
+  n1: { x: -9, y: 3 },
+  kaimaru: { x: -52, y: 16 },
+  gym: { x: 20, y: 3 },
+  e3: { x: 30, y: 8 },
+  pond: { x: 26, y: 0 },
+}
+// 내 캐릭터가 다른 사람이나 이름표와 겹치는 곳
+const closeMyShifts: Record<string, Point> = {
+  'dorm-north': { x: 78, y: -75 },
+  kaimaru: { x: 0, y: -5 },
+  e3: { x: -7, y: 0 },
+}
+const noShift: Point = { x: 0, y: 0 }
+
+function move(point: Point, shift: Point = noShift): Point {
+  return { x: point.x + shift.x, y: point.y + shift.y }
+}
+
+// 가까이 본 지도: 확대 지도에서 사람 자리만 옮긴 것
+export const closePlaces: MapPlace[] = detailPlaces.map((place) => {
+  const crowd = move(place.crowd, closeShifts[place.id])
+  const me = move(place.me, closeMyShifts[place.id])
+  // 기숙사 이름표는 무리 바로 아래라서, 사람 이름표만큼 더 내려요
+  const label = place.areas.length > 1 ? { x: crowd.x, y: crowd.y + 13 } : place.label
+  return { ...place, crowd, label, me }
+})
+
 // 확대했을 때 이름만 보여 주는 나머지 건물들
 const singleIds = Object.values(buildingIds).filter((ids) => ids.length === 1).flat()
 export const otherBuildings = detail.buildings.filter((b) => !singleIds.includes(b.id))
