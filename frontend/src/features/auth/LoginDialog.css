@@ -1,0 +1,19 @@
+.confirm-dialog button.plain {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.login-dialog small {
+  display: block;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.login-dialog a {
+  margin-left: 4px;
+  color: var(--text);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
