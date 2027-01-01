@@ -15,17 +15,19 @@ import {
   overviewPlaces,
 } from "./mapPlaces";
 import {
-  getVisibleCounts,
+  getVisiblePeople,
   isVisible,
   type Filter,
+  type PersonOnMap,
   type Status,
 } from "./mockData";
 import { useMapView } from "./useMapView";
 import "./CampusMap.css";
 
 type Props = {
+  others: PersonOnMap[]; // 나를 뺀 사람들
   me: Me | null; // 로그인 전이면 null
-  myStatus: Status;
+  myStatus: Status | null; // 안 골랐으면 null이고, 내 캐릭터를 그리지 않아요
   myMood: Mood | null;
   myPlaceId: string | null; // 캠퍼스 밖이면 null이고, 내 캐릭터를 그리지 않아요
   onSelectPlace: (placeId: string) => void;
@@ -35,15 +37,8 @@ type Props = {
 
 const ZOOM_STEP = 1.6; // +, - 버튼을 한 번 누를 때의 배율
 
-// 건물에 있는 사람 수 (상태별 인원을 모두 더하기)
-function countPeople(placeId: string, isNight: boolean, filter: Filter) {
-  return Object.values(getVisibleCounts(placeId, isNight, filter)).reduce(
-    (a, b) => a + b,
-    0,
-  );
-}
-
 export default function CampusMap({
+  others,
   me,
   myStatus,
   myMood,
@@ -56,7 +51,7 @@ export default function CampusMap({
   const { svgRef, zoom, viewBox, zoomAt, handlers } = useMapView();
 
   const time = isNight ? "night" : "day"; // 낮밤 이미지 파일 이름에 들어가요
-  const amCounted = isVisible(myStatus, isNight, filter); // 안 보이는 상태면 인원수에서 빠져요
+  const amCounted = myStatus && isVisible(myStatus, isNight, filter); // 안 보이는 상태면 인원수에서 빠져요
   const showMe = filter === "all" || filter === myStatus; // 밤에 자는 나는 흐리게라도 보여요
 
   // 배율 1.6부터 모든 건물이 있는 지도, 3부터 사람마다 말풍선과 이름표
@@ -81,14 +76,14 @@ export default function CampusMap({
   const people = isClose
     ? places.flatMap(({ id, crowd }) =>
         layout.crowdSlots
-          .slice(0, countPeople(id, isNight, filter))
+          .slice(0, getVisiblePeople(others, id, isNight, filter).length)
           .map((slot) => ({
             x: crowd.x + slot.x * spacing.x,
             y: crowd.y + slot.y * spacing.y,
           })),
       )
     : [];
-  if (isClose && showMe && myPlace) people.push(myPlace.me);
+  if (isClose && showMe && myStatus && myPlace) people.push(myPlace.me);
 
   return (
     <div className="campus-map">
@@ -143,6 +138,7 @@ export default function CampusMap({
         {places.map((place) => (
           <CharacterGroup
             key={place.id}
+            others={others}
             placeId={place.id}
             crowd={place.crowd}
             size={characterSize}
@@ -162,7 +158,7 @@ export default function CampusMap({
               key={place.id}
               place={place}
               count={
-                countPeople(place.id, isNight, filter) +
+                getVisiblePeople(others, place.id, isNight, filter).length +
                 (isMine && amCounted ? 1 : 0)
               }
               selected={isMine}
@@ -173,7 +169,7 @@ export default function CampusMap({
         })}
 
         {/* 내 캐릭터. key가 바뀌면 지도가 바뀔 때 미끄러지지 않고 바로 옮겨져요 */}
-        {me && showMe && myPlace && (
+        {me && showMe && myStatus && myPlace && (
           <MyCharacter
             key={isDetail ? "detail" : "overview"}
             me={me}

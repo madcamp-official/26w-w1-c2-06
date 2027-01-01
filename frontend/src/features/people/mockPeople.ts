@@ -1,5 +1,4 @@
-import { mockCrowds, type Status } from "../map/mockData";
-import type { Me, PublicProfile, Team } from "./profile";
+import type { Me, Team } from "./profile";
 
 // 서버가 생기기 전까지 쓰는 가짜 사람 60명. 닉네임과 실명은 모두 지어낸 것이에요
 const nicknames = [
@@ -29,29 +28,4 @@ export function getMockPerson(index: number): Me {
 
 export function isMockNickname(nickname: string) {
   return nicknames.includes(nickname);
-}
-
-// 한 건물에서 어떤 상태인 index번째 사람이 전체에서 몇 번째 사람인지.
-// 골라 보기나 밤낮이 바뀌어도 같은 사람은 늘 같은 번호예요
-function getPersonNumber(placeId: string, status: Status, index: number) {
-  let number = 0;
-  for (const [id, counts] of Object.entries(mockCrowds)) {
-    for (const key of Object.keys(counts) as Status[]) {
-      if (id === placeId && key === status) return number + index;
-      number += counts[key] ?? 0;
-    }
-  }
-  return number + index;
-}
-
-// 지도에 있는 사람. 지도에서는 실명을 쓰지 않으니 빼고 줘요
-export function getPersonOnMap(
-  placeId: string,
-  status: Status,
-  index: number,
-): PublicProfile {
-  const { team, nickname } = getMockPerson(
-    getPersonNumber(placeId, status, index),
-  );
-  return { team, nickname };
 }
