@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { logIn, logInWithGoogle } from "../features/auth/authApi";
 import GoogleLogo from "../features/auth/GoogleLogo";
+import PasswordInput from "../features/auth/PasswordInput";
 import type { Me } from "../features/people/profile";
 import "./MeetingCreatePage.css"; // 입력 칸 모양(form-box)을 같이 써요
 import "./LoginPage.css";
@@ -85,14 +86,12 @@ export default function LoginPage({ onLogIn, isNight }: Props) {
           value={loginId}
           onChange={(event) => setLoginId(event.target.value)}
         />
-        <input
-          className="form-box"
-          type="password"
+        <PasswordInput
+          label="비밀번호"
           placeholder="비밀번호"
-          aria-label="비밀번호"
           autoComplete="current-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={setPassword}
         />
         {error && (
           <p className="login-error" role="alert">

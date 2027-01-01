@@ -7,6 +7,7 @@ import {
   signUpWithGoogle,
 } from "../features/auth/authApi";
 import CheckedField from "../features/auth/CheckedField";
+import PasswordInput from "../features/auth/PasswordInput";
 import {
   LOGIN_ID_MAX,
   NAME_MAX,
@@ -126,14 +127,14 @@ export default function SignUpPage({ isGoogle = false, onLogIn }: Props) {
 
                 <label className="form-field">
                   <span className="form-label">비밀번호</span>
-                  <input
-                    className={showPasswordProblem ? "form-box wrong" : "form-box"}
-                    type="password"
+                  <PasswordInput
+                    label="비밀번호"
                     placeholder={`${PASSWORD_MIN}자 이상`}
                     maxLength={PASSWORD_MAX}
                     autoComplete="new-password"
+                    isWrong={showPasswordProblem}
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    onChange={setPassword}
                     onBlur={() => setHasLeftPassword(true)}
                   />
                   {showPasswordProblem && (
@@ -143,14 +144,14 @@ export default function SignUpPage({ isGoogle = false, onLogIn }: Props) {
 
                 <label className="form-field">
                   <span className="form-label">비밀번호 확인</span>
-                  <input
-                    className={showDifferent ? "form-box wrong" : "form-box"}
-                    type="password"
+                  <PasswordInput
+                    label="비밀번호 확인"
                     placeholder="한 번 더 써 주세요"
                     maxLength={PASSWORD_MAX}
                     autoComplete="new-password"
+                    isWrong={showDifferent}
                     value={passwordAgain}
-                    onChange={(event) => setPasswordAgain(event.target.value)}
+                    onChange={setPasswordAgain}
                     onBlur={() => setHasLeftAgain(true)}
                   />
                   {showDifferent && (
