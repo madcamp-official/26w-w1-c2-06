@@ -7,7 +7,11 @@ import MyCharacter from "./MyCharacter";
 import PlaceLabel from "./PlaceLabel";
 import detail from "./detail-layout.json";
 import layout from "./map-layout.json";
-import { getCloseSpacing, isNameCovered } from "./closeLayout";
+import {
+  getCloseCharacter,
+  getCloseSpacing,
+  isNameCovered,
+} from "./closeLayout";
 import {
   closePlaces,
   detailPlaces,
@@ -65,7 +69,9 @@ export default function CampusMap({
   // 로그인 전에는 내 캐릭터가 없어요
   const mySpotId = me ? myPlaceId : null;
   const myPlace = places.find((place) => place.id === mySpotId);
-  const characterSize = isDetail ? detail.character : layout.character;
+  let characterSize = layout.character;
+  if (isDetail) characterSize = detail.character;
+  if (isClose) characterSize = getCloseCharacter(zoom);
   const labelScale = (isDetail ? 0.87 : 1) / zoom;
 
   let spacing = { x: 1, y: 1 };
@@ -123,7 +129,7 @@ export default function CampusMap({
             .filter(
               (building) =>
                 zoom >= building.minZoom &&
-                !isNameCovered(building, people, labelScale),
+                !isNameCovered(building, people, labelScale, characterSize),
             )
             .map((building) => (
               <BuildingName
