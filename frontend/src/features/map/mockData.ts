@@ -20,9 +20,7 @@ export const mockCrowds: Record<string, Partial<Record<Status, number>>> = {
 };
 
 export function isVisible(status: Status, isNight: boolean, filter: Filter) {
-  // 밤에는 자는 사람을 숨기되, 자는중 필터를 선택하면 표시해요
   if (isNight && status === "sleep" && filter !== "sleep") return false;
-
   return filter === "all" || filter === status;
 }
 
