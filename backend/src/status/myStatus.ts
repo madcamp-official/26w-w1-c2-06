@@ -35,6 +35,9 @@ export function getMyStatus(userId: number) {
 
 // 상태를 남기거나 바꿔요
 export function setMyStatus(userId: number, choice: Choice) {
+  // 기다리는 동안 앞에서 바꾼 것까지 읽어요. 없으면 TiDB에서 기록이 겹쳐요
+  const readLatest = { isolationLevel: 'ReadCommitted' } as const
+
   return prisma.$transaction(async (tx) => {
     // 같은 사람이 버튼을 빠르게 두 번 눌러도 기록이 겹치지 않게, 한 번에 하나씩 처리해요
     await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`
@@ -71,7 +74,7 @@ export function setMyStatus(userId: number, choice: Choice) {
       data: { userId, ...choice, startedAt: now, endedAt },
       select: shownFields,
     })
-  })
+  }, readLatest)
 }
 
 // 지도에서 나를 지워요. 지금까지의 기록은 남아요.
