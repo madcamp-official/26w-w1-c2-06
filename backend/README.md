@@ -1,0 +1,24 @@
+# 지도 서버
+
+Node.js 24 이상과 MySQL 프로그램(`mysqld`)이 필요해요.
+
+```bash
+npm install
+cp .env.example .env
+npm run db         # 개발용 DB 켜기. 켜 둔 채로 새 터미널을 여세요
+npm run db:setup   # 처음 한 번: 표와 가짜 사용자 6명 만들기
+npm run dev        # http://localhost:3000. 코드를 고치면 Ctrl+C로 끄고 다시 켜세요
+npm run db:studio  # DB 안의 표를 브라우저에서 보기
+npm test           # 자동 검사
+```
+
+구글 로그인 전까지는 `x-dev-user: 1` 헤더(1~6)로 누구인지 알려요.
+
+| 요청 | 하는 일 | 보낼 내용 |
+|---|---|---|
+| `GET /api/map` | 나를 뺀 사람들의 건물·분반·상태·기분별 인원(`others`)과 내 상태(`me`) | |
+| `PUT /api/me/status` | 상태 남기기·바꾸기. 같은 값을 다시 보내면 끝 시간 연장 | `{ "placeId": "n1", "status": "study", "mood": "hungry" }` |
+| `DELETE /api/me/status` | 지도에서 지우기 (기록은 남아요) | |
+
+- `mood`는 안 고르면 `null`, `placeId`는 캠퍼스 밖이면 `null`(이때 `status`는 `off`만)
+- 시각은 UTC(`Z`)로 보내요. 화면에서는 `new Date(값)`으로 쓰면 한국 시간이 돼요

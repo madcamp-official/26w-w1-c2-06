@@ -1,0 +1,35 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        Int         @id @default(autoincrement())
+  googleId  String?     @unique // 구글 로그인을 만들면 채워요
+  name      String // 실명. 지도 API에서는 절대 내보내지 않아요
+  classNo   Int // 분반 1, 2, 3
+  createdAt DateTime    @default(now())
+  logs      StatusLog[]
+}
+
+// 누가 언제부터 언제까지 어디서 무엇을 했는지. 한 줄이 한 구간이에요.
+// 새로 고르면 endedAt을 미리 "몇 시간 뒤"로 적어 두고, 그 전에 바꾸면 그때로 당겨요.
+// 그래서 지금 상태 = endedAt이 아직 안 지난 줄이고, 지난 줄은 그대로 기록이 돼요.
+model StatusLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  placeId   String?  @db.VarChar(20) // 캠퍼스 밖이면 null
+  status    String   @db.VarChar(10)
+  mood      String?  @db.VarChar(10)
+  startedAt DateTime
+  endedAt   DateTime
+
+  @@index([userId, endedAt])
+  @@index([endedAt])
+}
