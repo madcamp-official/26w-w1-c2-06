@@ -43,8 +43,8 @@ export default function PlaceLabel({ place, count, selected, scale, onSelect }: 
           width={width}
           height={28}
           rx={8}
-          fill={selected ? '#ffe27a' : '#ffffff'}
-          stroke="#2b2a26"
+          fill={selected ? '#ffe27a' : 'var(--label)'}
+          stroke={selected ? '#2b2a26' : 'var(--line)'}
           strokeWidth={1.5}
         />
         <text
@@ -53,7 +53,7 @@ export default function PlaceLabel({ place, count, selected, scale, onSelect }: 
           dominantBaseline="middle"
           fontSize={15}
           fontWeight={700}
-          fill="#2b2a26"
+          fill={selected ? '#2b2a26' : 'var(--text)'}
         >
           {name}
         </text>
@@ -64,7 +64,7 @@ export default function PlaceLabel({ place, count, selected, scale, onSelect }: 
           dominantBaseline="middle"
           fontSize={15}
           fontWeight={700}
-          fill="#4d7a1f"
+          fill={selected ? '#4d7a1f' : 'var(--count)'}
         >
           {countText}
         </text>

@@ -1,6 +1,33 @@
+/* 낮 색 */
+:root {
+  --page: #fffefb;
+  --text: #2b2a26;
+  --panel: #ffffff;
+  --line: #2b2a26;
+  --button: #f3f2ec;
+  --button-hover: #eae8de;
+  --label: #ffffff;
+  --label-hover: #fff3c4;
+  --count: #4d7a1f;
+}
+
+/* 밤 색: 이름은 같고 값만 바뀌어요 */
+:root[data-theme='night'] {
+  --page: #151b3d;
+  --text: #f3f1e4;
+  --panel: #1f274f;
+  --line: #59639a;
+  --button: #39447a;
+  --button-hover: #47538f;
+  --label: #232b57;
+  --label-hover: #39447a;
+  --count: #ffe27a;
+}
+
 body {
   margin: 0;
-  background: #fffefb;
-  color: #2b2a26;
+  background: var(--page);
+  color: var(--text);
   font-family: sans-serif;
+  transition: background 0.3s;
 }

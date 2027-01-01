@@ -1,8 +1,8 @@
 .status-picker {
   padding: 16px;
-  border: 1.5px solid #2b2a26;
+  border: 1.5px solid var(--line);
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--panel);
 }
 
 .status-picker h2 {
@@ -24,8 +24,8 @@
   padding: 12px 4px;
   border: 1.5px solid transparent;
   border-radius: 16px;
-  background: #f3f2ec;
-  color: #2b2a26;
+  background: var(--button);
+  color: var(--text);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -38,11 +38,12 @@
 }
 
 .status-button:hover {
-  background: #eae8de;
+  background: var(--button-hover);
 }
 
 /* 지금 고른 상태 */
 .status-button[aria-pressed='true'] {
   border-color: #2b2a26;
   background: #ffe27a;
+  color: #2b2a26;
 }

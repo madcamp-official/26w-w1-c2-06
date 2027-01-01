@@ -63,7 +63,7 @@
 }
 
 .place:not([aria-pressed='true']):hover .place-label {
-  fill: #fff3c4;
+  fill: var(--label-hover);
 }
 
 /* 키보드로 골랐을 때 */

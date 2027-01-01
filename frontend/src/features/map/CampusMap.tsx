@@ -1,11 +1,12 @@
 import BuildingName from './BuildingName'
 import CharacterGroup from './CharacterGroup'
+import { GlowGradient } from './Glow'
 import MyCharacter from './MyCharacter'
 import PlaceLabel from './PlaceLabel'
 import detail from './detail-layout.json'
 import layout from './map-layout.json'
 import { detailPlaces, otherBuildings, overviewPlaces } from './mapPlaces'
-import { mockCrowds, type Status } from './mockData'
+import { getVisibleCounts, type Status } from './mockData'
 import { useMapView } from './useMapView'
 import './CampusMap.css'
 
@@ -13,18 +14,22 @@ type Props = {
   myStatus: Status
   myPlaceId: string
   onSelectPlace: (placeId: string) => void
+  isNight: boolean
 }
 
 const ZOOM_STEP = 1.6 // +, - 버튼을 한 번 누를 때의 배율
 
 // 건물에 있는 사람 수 (상태별 인원을 모두 더하기)
-function countPeople(placeId: string) {
-  return Object.values(mockCrowds[placeId] ?? {}).reduce((a, b) => a + b, 0)
+function countPeople(placeId: string, isNight: boolean) {
+  return Object.values(getVisibleCounts(placeId, isNight)).reduce((a, b) => a + b, 0)
 }
 
-export default function CampusMap({ myStatus, myPlaceId, onSelectPlace }: Props) {
+export default function CampusMap({ myStatus, myPlaceId, onSelectPlace, isNight }: Props) {
   const { width, height } = layout.map
   const { svgRef, zoom, viewBox, zoomAt, handlers } = useMapView()
+
+  const time = isNight ? 'night' : 'day' // 낮밤 이미지 파일 이름에 들어가요
+  const amCounted = !(isNight && myStatus === 'sleep') // 밤에 자면 인원수에서 빠져요
 
   // 배율 1.6부터 모든 건물이 있는 지도, 3부터 사람마다 말풍선
   const isDetail = zoom >= detail.detailFromZoom
@@ -50,11 +55,13 @@ export default function CampusMap({ myStatus, myPlaceId, onSelectPlace }: Props)
         aria-label="KAIST 캠퍼스 지도"
         {...handlers}
       >
+        <GlowGradient />
+
         {/* 지도 배경: 전체 지도 위에 확대 지도를 겹쳐 두고 배율에 따라 보여 줘요 */}
-        <image href="/assets/map/map-day.webp" width={width} height={height} />
+        <image href={`/assets/map/map-${time}.webp`} width={width} height={height} />
         <g className="detail-map" style={{ opacity: isDetail ? 1 : 0 }}>
-          <image href="/assets/map-detail/ground-day.webp" width={width} height={height} />
-          <image href="/assets/map-detail/buildings-day.svg" width={width} height={height} />
+          <image href={`/assets/map-detail/ground-${time}.webp`} width={width} height={height} />
+          <image href={`/assets/map-detail/buildings-${time}.svg`} width={width} height={height} />
         </g>
 
         {/* 나머지 건물 이름: 확대할수록 더 많이 보여요 */}
@@ -79,6 +86,7 @@ export default function CampusMap({ myStatus, myPlaceId, onSelectPlace }: Props)
             size={characterSize}
             spacing={spacing}
             bubbleScale={isClose ? labelScale : null}
+            isNight={isNight}
           />
         ))}
 
@@ -90,7 +98,7 @@ export default function CampusMap({ myStatus, myPlaceId, onSelectPlace }: Props)
             <PlaceLabel
               key={place.id}
               place={place}
-              count={countPeople(place.id) + (isMine ? 1 : 0)}
+              count={countPeople(place.id, isNight) + (isMine && amCounted ? 1 : 0)}
               selected={isMine}
               scale={labelScale}
               onSelect={() => onSelectPlace(place.id)}
@@ -105,6 +113,7 @@ export default function CampusMap({ myStatus, myPlaceId, onSelectPlace }: Props)
           position={myPlace.me}
           size={characterSize}
           bubbleScale={labelScale}
+          isNight={isNight}
         />
       </svg>
 

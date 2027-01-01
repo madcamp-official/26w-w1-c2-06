@@ -1,3 +1,4 @@
+import Glow from './Glow'
 import { statusLabels } from '../status/statusList'
 import type { Point } from './mapPlaces'
 import type { Status } from './mockData'
@@ -7,25 +8,29 @@ type Props = {
   position: Point // 발밑 가운데 좌표
   size: { width: number; height: number }
   bubbleScale: number
+  isNight: boolean
 }
 
-export default function MyCharacter({ status, position, size, bubbleScale }: Props) {
+export default function MyCharacter({ status, position, size, bubbleScale, isNight }: Props) {
   const { width, height } = size
   const text = `나 · ${statusLabels[status]}`
   const bubbleWidth = 108
   const bubbleHeight = 30
+  const isAsleep = isNight && status === 'sleep' // 밤에 자는 나는 나에게만 흐리게 보여요
 
   return (
     <g
       className="my-character"
       style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
     >
+      {isNight && !isAsleep && <Glow x={0} y={0} size={size} />}
       <image
         href={`/assets/characters/${status}-1.svg`}
         x={-width / 2}
         y={-height}
         width={width}
         height={height}
+        opacity={isAsleep ? 0.55 : 1}
       />
 
       {/* 머리 위 말풍선. 확대해도 글자 크기가 그대로예요 */}

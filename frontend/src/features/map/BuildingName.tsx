@@ -21,9 +21,9 @@ export default function BuildingName({ name, label, scale }: Props) {
         width={width}
         height={22}
         rx={11}
-        fill="#fffefb"
+        fill="var(--label)"
         fillOpacity={0.94}
-        stroke="#2b2a26"
+        stroke="var(--line)"
         strokeWidth={1.2}
       />
       <text
@@ -32,7 +32,7 @@ export default function BuildingName({ name, label, scale }: Props) {
         dominantBaseline="middle"
         fontSize={14}
         fontWeight={600}
-        fill="#2b2a26"
+        fill="var(--text)"
       >
         {name}
       </text>

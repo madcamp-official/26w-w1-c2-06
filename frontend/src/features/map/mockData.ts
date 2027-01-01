@@ -12,3 +12,10 @@ export const mockCrowds: Record<string, Partial<Record<Status, number>>> = {
   pond: { rest: 3, off: 2, eat: 1 },
   field: { off: 4 },
 }
+
+// 지금 지도에 보이는 사람 수. 밤에는 자는 사람을 빼요.
+export function getVisibleCounts(placeId: string, isNight: boolean) {
+  const counts = { ...mockCrowds[placeId] }
+  if (isNight) delete counts.sleep
+  return counts
+}

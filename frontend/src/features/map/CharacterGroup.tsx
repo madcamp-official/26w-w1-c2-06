@@ -1,7 +1,8 @@
+import Glow from './Glow'
 import { statusLabels } from '../status/statusList'
 import layout from './map-layout.json'
 import type { Point } from './mapPlaces'
-import { mockCrowds, type Status } from './mockData'
+import { getVisibleCounts, type Status } from './mockData'
 import { textWidth } from './textWidth'
 
 const variants: Record<Status, number> = { study: 6, sleep: 3, eat: 6, rest: 3, off: 3 }
@@ -12,10 +13,18 @@ type Props = {
   size: { width: number; height: number } // 캐릭터 한 명의 크기
   spacing: Point // 사람 사이 간격의 배율
   bubbleScale: number | null // null이면 말풍선을 숨겨요
+  isNight: boolean
 }
 
-export default function CharacterGroup({ placeId, crowd, size, spacing, bubbleScale }: Props) {
-  const counts = mockCrowds[placeId] ?? {}
+export default function CharacterGroup({
+  placeId,
+  crowd,
+  size,
+  spacing,
+  bubbleScale,
+  isNight,
+}: Props) {
+  const counts = getVisibleCounts(placeId, isNight)
   const people = (Object.keys(counts) as Status[]).flatMap((status) =>
     Array.from({ length: counts[status] ?? 0 }, (_, i) => ({
       status,
@@ -37,6 +46,9 @@ export default function CharacterGroup({ placeId, crowd, size, spacing, bubbleSc
 
   return (
     <g style={{ pointerEvents: 'none' }}>
+      {/* 발밑 빛을 먼저 모두 그려야 사람을 덮지 않아요 */}
+      {isNight && characters.map(({ id, x, y }) => <Glow key={id} x={x} y={y} size={size} />)}
+
       {characters.map(({ id, image, status, x, y }) => {
         const text = statusLabels[status]
         const bubbleWidth = textWidth(text) + 16
