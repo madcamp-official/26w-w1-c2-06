@@ -1,4 +1,6 @@
 import Glow from "./Glow";
+import { getMood } from "../mood/mockMoods";
+import MoodBadge from "../mood/MoodBadge";
 import { statusLabels } from "../status/statusList";
 import layout from "./map-layout.json";
 import type { Point } from "./mapPlaces";
@@ -42,6 +44,7 @@ export default function CharacterGroup({
     Array.from({ length: counts[status] ?? 0 }, (_, i) => ({
       status,
       image: `${status}-${(i % variants[status]) + 1}`,
+      mood: getMood(placeId, status, i),
     })),
   );
 
@@ -78,6 +81,7 @@ export default function CharacterGroup({
               width={width}
               height={height}
               preserveAspectRatio="xMidYMax meet"
+              opacity={isNight && status === "off" ? 0.55 : 1}
             />
             {bubbleScale !== null && (
               <g
@@ -107,6 +111,16 @@ export default function CharacterGroup({
           </g>
         );
       })}
+
+      {/* 이모티콘은 맨 마지막에 그려야 앞사람에게 가려지지 않아요 */}
+      {characters.map(
+        ({ id, mood, x, y }) =>
+          mood && (
+            <g key={id} transform={`translate(${x} ${y})`}>
+              <MoodBadge mood={mood} characterSize={size} ratio={0.5} />
+            </g>
+          ),
+      )}
     </g>
   );
 }
