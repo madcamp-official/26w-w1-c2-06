@@ -14,7 +14,10 @@
     "test": "DATABASE_URL=mysql://root@127.0.0.1:3307/camp_mood_test DEV_LOGIN=1 sh -c 'prisma migrate deploy && node --test src/map.test.ts'",
     "typecheck": "tsc",
     "postinstall": "prisma generate",
-    "db:studio": "TZ=UTC node --env-file=.env node_modules/prisma/build/index.js studio"
+    "db:studio": "TZ=UTC node --env-file=.env node_modules/prisma/build/index.js studio",
+    "win:db": "node scripts/win.ts db",
+    "win:studio": "node scripts/win.ts studio",
+    "win:test": "node scripts/win.ts test"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
