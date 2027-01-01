@@ -10,6 +10,9 @@ type Picked = { placeId: string | null; status: Status | null; mood: Mood | null
 
 const nothing: Picked = { placeId: null, status: null, mood: null }
 
+// 마지막으로 가까이 있던 건물. 새로고침해도 잊지 않게 이 탭에 적어 둬요
+const LAST_NEAR_PLACE = 'camp-last-near-place'
+
 // 서버에서 지도를 받아 오고, 내가 고른 것과 내 위치를 서버에 저장해요
 export function useCampMap(location: LatLng | null, isOffCampus: boolean) {
   const [others, setOthers] = useState<PersonOnMap[]>([])
@@ -20,8 +23,10 @@ export function useCampMap(location: LatLng | null, isOffCampus: boolean) {
 
   // 처음 열 때 내 상태까지 한 번 받아요
   useEffect(() => {
+    let isOld = false // 늦게 온 옛 답이 그사이 고른 것을 되돌리지 않게 해요
     getMap()
       .then((map) => {
+        if (isOld) return
         setOthers(map.others)
         if (map.me?.placeId) setPicked(map.me)
         setIsLoaded(true)
@@ -29,6 +34,9 @@ export function useCampMap(location: LatLng | null, isOffCampus: boolean) {
       .catch(() =>
         setError('지도를 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.'),
       )
+    return () => {
+      isOld = true
+    }
   }, [])
 
   // 다른 사람이 바꾸면 새로고침하지 않아도 지도가 바뀌어요
@@ -48,7 +56,10 @@ export function useCampMap(location: LatLng | null, isOffCampus: boolean) {
     if (!placeId || !status) return
 
     saveMyStatus({ placeId, status, mood })
-      .then(() => setError(''))
+      .then(() => {
+        setError('')
+        if (nearPlaceId) sessionStorage.setItem(LAST_NEAR_PLACE, nearPlaceId)
+      })
       .catch(() => {
         setPicked(before) // 저장이 안 됐으면 누르기 전으로 되돌려요
         setError('저장하지 못했어요. 다시 눌러 주세요.')
@@ -66,9 +77,11 @@ export function useCampMap(location: LatLng | null, isOffCampus: boolean) {
   const nowNearPlaceId = location && findNearestPlace(location, nearPlaceId)
   if (nowNearPlaceId !== nearPlaceId) setNearPlaceId(nowNearPlaceId)
 
-  // 다른 건물 근처로 갔을 때만 옮겨요. 그래서 직접 고른 건물은 움직이기 전까지 그대로예요
+  // 다른 건물 근처로 갔을 때만 옮겨요. 그래서 직접 고른 건물은 새로고침해도 움직이기 전까지 그대로예요
   const moveTo = useEffectEvent((placeId: string) => {
-    if (placeId !== picked.placeId) pick({ placeId })
+    const hasMoved = sessionStorage.getItem(LAST_NEAR_PLACE) !== placeId
+    if (placeId === picked.placeId) sessionStorage.setItem(LAST_NEAR_PLACE, placeId)
+    else if (hasMoved || !picked.placeId) pick({ placeId })
   })
   useEffect(() => {
     // 위치는 React 밖에서 오는 값이라 여기서 화면을 바꿔도 괜찮아요
