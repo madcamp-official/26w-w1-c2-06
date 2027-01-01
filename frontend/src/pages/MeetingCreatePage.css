@@ -1,0 +1,191 @@
+/* 언덕 그림이 있는 윗부분 */
+.create-header {
+  height: 136px;
+  margin-bottom: 24px;
+  background: url('/assets/moim/header-make.webp') center / cover no-repeat;
+}
+
+:root[data-theme='night'] .create-header {
+  background-image: url('/assets/moim/header-make-night.webp');
+}
+
+.create-header h1 {
+  margin: 0;
+  padding-top: 14px;
+  font: 700 40px/46px var(--title-font);
+}
+
+/* 왼쪽은 입력 칸, 오른쪽은 인원과 올리기 버튼 */
+.create-form {
+  display: grid;
+  grid-template-columns: 640fr 520fr;
+  gap: 24px 40px;
+  align-items: start;
+  word-break: keep-all;
+}
+
+.create-left {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 16px;
+}
+
+.form-field {
+  min-width: 0;
+}
+
+.form-field.wide {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.form-label small {
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.form-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 58px;
+  padding: 0 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel);
+  color: var(--text);
+  font: 17.5px/26px sans-serif;
+}
+
+.form-box > img {
+  width: 22px;
+  height: 22px;
+}
+
+/* 테두리 있는 상자 안에 들어가는 칸 */
+.form-box > input,
+.form-box > select {
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.form-box > input {
+  flex: 1;
+}
+
+.form-box option {
+  background: var(--panel);
+}
+
+textarea.form-box {
+  display: block;
+  height: 150px;
+  padding: 14px 18px;
+  line-height: 30px;
+  resize: vertical;
+}
+
+.form-box::placeholder,
+.form-box > input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+/* 지금 쓰고 있는 칸 */
+.form-box:focus,
+.form-box:focus-within {
+  outline: 3px solid #ffe27a;
+}
+
+.form-box.wrong {
+  border-color: var(--bad);
+  outline: 3px solid color-mix(in srgb, var(--bad) 20%, transparent);
+}
+
+/* 밤에는 브라우저가 그리는 시각 고르기 창도 어둡게 */
+:root[data-theme='night'] .create-form {
+  color-scheme: dark;
+}
+
+.create-hint {
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  justify-content: center;
+  height: 58px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.create-hint.wrong {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.create-rule {
+  margin: 14px 2px 22px;
+  color: var(--bad);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.create-rule.empty {
+  color: var(--muted);
+}
+
+.create-submit {
+  width: 100%;
+  height: 56px;
+  border: 1.5px solid #2b2a26;
+  border-radius: 28px;
+  background: #ffe27a;
+  color: #2b2a26;
+  font: 700 17.5px sans-serif;
+  cursor: pointer;
+}
+
+.create-submit:disabled {
+  border-color: var(--past-line);
+  background: var(--button);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* 창이 좁으면 위아래로 쌓아요 */
+@media (max-width: 1000px) {
+  .create-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .create-left {
+    grid-template-columns: 1fr;
+  }
+
+  .create-hint {
+    height: auto;
+    margin-top: -14px;
+  }
+}

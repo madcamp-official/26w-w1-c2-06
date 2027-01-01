@@ -5,6 +5,7 @@ import { koreaTime } from "./meetingTime";
 export type Meeting = {
   id: number;
   title: string;
+  content?: string; // 내용. 목록에는 없고 모임 보기 화면에서 써요
   location: string;
   startAt: string; // 예: 2027-01-01T23:00:00+09:00
   confirmAt: string; // 확정 시간. 만든 사람이 정하고, startAt보다 최소 10분 전이에요
@@ -149,4 +150,16 @@ export function getPastMeetings() {
   return mockMeetings
     .filter((meeting) => isPast(meeting))
     .sort((a, b) => startTime(b) - startTime(a));
+}
+
+// 모임 만들기 화면에서 보내는 값
+export type NewMeeting = Omit<Meeting, "id" | "participantCount"> & {
+  content: string;
+};
+
+// 새 모임을 목록에 넣어요. 만든 사람이 첫 번째 참여자예요.
+// 가짜 데이터라서 새로고침하면 사라져요
+export function addMeeting(newMeeting: NewMeeting) {
+  const id = Math.max(...mockMeetings.map((meeting) => meeting.id)) + 1;
+  mockMeetings.push({ ...newMeeting, id, participantCount: 1 });
 }

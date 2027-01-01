@@ -1,0 +1,128 @@
+.people-picker {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 358px;
+  padding: 24px 26px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  /* 아래 96px은 잔디 */
+  background: linear-gradient(to top, var(--grass) 96px, var(--panel) 96px);
+}
+
+.people-counters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.people-counter {
+  text-align: center;
+}
+
+.people-counter + .people-counter {
+  border-left: 1.5px solid var(--past-line);
+}
+
+.people-counter > span {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.people-counter > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.people-counter strong {
+  width: 68px;
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.people-counter button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.people-counter button:hover:enabled {
+  background: var(--button);
+}
+
+.people-counter button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.people-counter button img {
+  width: 22px;
+  height: 22px;
+}
+
+/* 캐릭터 줄과 그 아래 막대 */
+.people-stage {
+  width: 100%;
+  margin: auto auto 0;
+}
+
+.people-seats {
+  display: flex;
+}
+
+/* 그림 양옆의 빈 곳만큼 살짝 겹쳐요 */
+.people-seats img {
+  flex: 1;
+  width: 0;
+  margin: 0 -3px;
+}
+
+.people-bar {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--good-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.people-bar span {
+  flex-basis: 0;
+  padding-top: 4px;
+  border-top: 3px solid;
+}
+
+.people-bar .optional {
+  border-top-style: dashed;
+}
+
+:root[data-theme='night'] .people-seats img[src*='seat-'] {
+  filter: brightness(2);
+}
+
+@media (max-width: 480px) {
+  .people-picker {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .people-counter button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .people-counter > div {
+    gap: 0;
+  }
+}

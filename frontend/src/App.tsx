@@ -6,6 +6,7 @@ import type { Status } from "./features/map/mockData";
 import { useIsNight } from "./features/map/useIsNight";
 import type { Mood } from "./features/mood/moodList";
 import MapPage from "./pages/MapPage";
+import MeetingCreatePage from "./pages/MeetingCreatePage";
 import MeetingListPage from "./pages/MeetingListPage";
 
 export default function App() {
@@ -43,12 +44,12 @@ export default function App() {
           path="/meetings/past"
           element={<MeetingListPage tab="closed" />}
         />
-
-        {/* 아직 안 만든 화면이에요. 다음 단계에서 진짜 화면으로 바꿔요 */}
         <Route
           path="/meetings/new"
-          element={<p>모임 만들기 화면은 다음 단계에서 만들어요.</p>}
+          element={<MeetingCreatePage myStatus={myStatus} />}
         />
+
+        {/* 아직 안 만든 화면이에요. 다음 단계에서 진짜 화면으로 바꿔요 */}
         <Route
           path="/meetings/:meetingId"
           element={<p>모임 보기 화면은 곧 만들어요.</p>}

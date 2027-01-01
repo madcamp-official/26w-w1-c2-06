@@ -47,3 +47,27 @@ export function formatTime(startAt: string) {
   const minute = String(date.getUTCMinutes()).padStart(2, "0");
   return `${partOfDay(hour)} ${hour % 12 || 12}:${minute}`;
 }
+
+// 입력 칸에서 쓰는 날짜와 시각 (한국 시간). 예: { day: "2027-01-01", clock: "23:00" }
+export type DayAndClock = {
+  day: string;
+  clock: string; // 시각을 지우면 빈 글자가 돼요
+};
+
+export function toDayAndClock(time: number): DayAndClock {
+  const text = toKorea(time).toISOString(); // 예: 2027-01-01T23:00:00.000Z
+  return { day: text.slice(0, 10), clock: text.slice(11, 16) };
+}
+
+// 서버에 보내는 모양: 2027-01-01T23:00:00+09:00
+export function toStartAt({ day, clock }: DayAndClock) {
+  return `${day}T${clock}:00+09:00`;
+}
+
+// 오늘부터 며칠치 날짜. 예: ["2027-01-01", "2027-01-02", ...]
+export function nextDays(now: number, count: number) {
+  return Array.from(
+    { length: count },
+    (_, i) => toDayAndClock(now + i * DAY).day,
+  );
+}
