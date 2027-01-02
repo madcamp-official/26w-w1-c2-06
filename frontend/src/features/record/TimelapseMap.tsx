@@ -2,8 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import Glow, { GlowGradient } from "../map/Glow";
 import PlaceLabel from "../map/PlaceLabel";
 import layout from "../map/map-layout.json";
-import { overviewPlaces } from "../map/mapPlaces";
+import {
+  getCrowdGap,
+  getSpot,
+  overviewCharacter as size,
+  overviewPlaces,
+} from "../map/mapPlaces";
 import { dimmedStatuses, glowingStatuses, type Status } from "../map/mockData";
+import { spreadPeople } from "../map/spreadPeople";
 import { getImage } from "../status/characterImage";
 import type { Hour } from "./recordHours";
 import { clamp, DAY_SKY, ease, getNight, NIGHT_SKY } from "./sky";
@@ -15,8 +21,17 @@ type Props = {
 };
 
 const { width, height } = layout.map;
-const size = layout.character;
 const sky = { x: -3000, y: -1000, width: 8000, height: 8000 };
+
+// 사람이 아무리 많아도 자리가 모자라지 않을 만큼. 캠프는 60명쯤이에요
+const MAX_PEOPLE = 80;
+
+// 가운데에서 가까운 차례로 줄 세운 자리들. 지도 탭과 같은 방법으로 서로 밀어내요
+const crowdSlots = spreadPeople(
+  Array(MAX_PEOPLE).fill({ x: 0, y: 0 }),
+  getCrowdGap(size),
+  0,
+).sort((a, b) => Math.hypot(a.x, a.y * 1.4) - Math.hypot(b.x, b.y * 1.4));
 
 // 나타날 때 살짝 커졌다가 제 크기가 돼요. 0이면 안 보이고 1이면 다 나타난 거예요
 function pop(ratio: number) {
@@ -70,8 +85,9 @@ export default function TimelapseMap({ time, now, next }: Props) {
   const dark = clamp(night * 2 - 1); // 밤 그림이 보이는 정도
 
   const people = layout.places
-    .flatMap(({ id, crowd }, placeIndex) =>
-      layout.crowdSlots.map((slot, i) => {
+    .flatMap(({ id }, placeIndex) => {
+      const door = getSpot(null, id, false); // 지도 탭처럼 건물 앞에 서요
+      return crowdSlots.map((slot, i) => {
         // 다음 정각에 맞춰 다 바뀌어 있게, 정각이 되기 전에 미리 움직여요.
         // 모두 한꺼번에 바뀌지 않게 자리마다 시작이 조금씩 달라요
         const delay = ((placeIndex * 5 + i * 7) % 12) / 12;
@@ -80,11 +96,11 @@ export default function TimelapseMap({ time, now, next }: Props) {
           ...getPerson(now.spots[id]?.[i], next.spots[id]?.[i], progress),
           key: `${id}-${i}`,
           number: placeIndex + i,
-          x: crowd.x + slot.x,
-          y: crowd.y + slot.y,
+          x: door.x + slot.x,
+          y: door.y + slot.y,
         };
-      }),
-    )
+      });
+    })
     .filter(({ status, scale }) => status && scale > 0.01)
     .sort((a, b) => a.y - b.y); // 아래쪽 사람이 앞에 오게
 
