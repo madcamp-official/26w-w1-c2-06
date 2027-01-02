@@ -3,7 +3,7 @@ import MoodBadge from "../mood/MoodBadge";
 import NamePlate from "../people/NamePlate";
 import { statusLabels } from "../status/statusList";
 import type { Point } from "./mapPlaces";
-import { glowingStatuses, type PersonOnMap } from "./mockData";
+import { dimmedStatuses, glowingStatuses, type PersonOnMap } from "./mockData";
 import { textWidth } from "./textWidth";
 
 // 설 자리까지 정해진 사람
@@ -51,9 +51,7 @@ export default function CharacterGroup({
               width={width}
               height={height}
               preserveAspectRatio="xMidYMax meet"
-              opacity={
-                isNight && (status === "off" || status === "idle") ? 0.55 : 1
-              }
+              opacity={isNight && dimmedStatuses.includes(status) ? 0.55 : 1}
             />
             {bubbleScale !== null && text && (
               <g

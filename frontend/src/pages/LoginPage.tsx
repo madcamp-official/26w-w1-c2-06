@@ -16,9 +16,9 @@ type Props = {
 const crowd = [
   { image: "sleep-1", text: "자는중", x: -592, y: 200 },
   { image: "eat-1", text: "식사중", x: -398, y: 176 },
-  { image: "study-2", text: "공부중", x: -200, y: 196 },
+  { image: "study-2", text: "몰입중", x: -200, y: 196 },
   { image: "rest-1", text: "휴식중", x: 0, y: 162 },
-  { image: "study-4", text: "공부중", x: 198, y: 196 },
+  { image: "study-4", text: "몰입중", x: 198, y: 196 },
   { image: "off-1", text: "Day off", x: 398, y: 174 },
   { image: "eat-1", text: "식사중", x: 592, y: 200 },
 ];

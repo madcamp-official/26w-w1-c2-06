@@ -11,7 +11,7 @@ GET {{server}}/api/map
 GET {{server}}/api/map
 x-dev-user: 1
 
-### 3. 2번 사용자가 N1에서 공부중이라고 남기기: 200
+### 3. 2번 사용자가 N1에서 몰입중이라고 남기기: 200
 PUT {{server}}/api/me/status
 Content-Type: application/json
 x-dev-user: 2

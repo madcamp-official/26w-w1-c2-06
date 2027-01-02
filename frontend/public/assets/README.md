@@ -11,7 +11,7 @@ Vite/React라면 `public/assets/` 에 이 폴더의 내용을 그대로 넣고 `
 | `moim/` | 모임 목록, 만들기, 보기 화면의 배경 그림 |
 
 ## 상태와 캐릭터 파일
-공부중 `study-1~6`, 자는중 `sleep-1~3`, 식사중 `eat-1~6`, 휴식중 `rest-1~3`, Day off `off-1~3`.
+몰입중 `study-1~6`, 자는중 `sleep-1~3`, 식사중 `eat-1~6`, 휴식중 `rest-1~3`, Day off `off-1~3`, 운동중 `exercise-1`, 게임중 `game-1`, 청소중 `clean-1`, 친목중 `social-1`.
 번호는 색과 소품만 다릅니다. 한 사람은 늘 같은 번호를 쓰게 하세요. 내 캐릭터와 상태 버튼은 1번을 씁니다.
 
 ## 좌표 (`map-layout.json`)

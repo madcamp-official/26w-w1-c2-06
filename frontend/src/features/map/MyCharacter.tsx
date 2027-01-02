@@ -6,7 +6,7 @@ import type { Me } from "../people/profile";
 import { getMyImage } from "../status/characterImage";
 import { statusLabels } from "../status/statusList";
 import type { Point } from "./mapPlaces";
-import { glowingStatuses, type Status } from "./mockData";
+import { dimmedStatuses, glowingStatuses, type Status } from "./mockData";
 
 type Props = {
   me: Me;
@@ -34,9 +34,8 @@ export default function MyCharacter({
   const bubbleWidth = 108;
   const bubbleHeight = 30;
 
-  // 밤에는 자는중, Day off, 기본 캐릭터를 반투명하게 표시
-  const isAsleep =
-    isNight && (status === "sleep" || status === "off" || status === "idle");
+  // 밤에는 자는중과 Day off만 반투명하게 표시
+  const isDimmed = isNight && dimmedStatuses.includes(status);
 
   return (
     <g
@@ -53,7 +52,7 @@ export default function MyCharacter({
         y={-height}
         width={width}
         height={height}
-        opacity={isAsleep ? 0.55 : 1}
+        opacity={isDimmed ? 0.55 : 1}
       />
 
       {/* 발밑 이름표 */}
