@@ -26,6 +26,7 @@ import {
   type Status,
 } from "./mockData";
 import { useMapView } from "./useMapView";
+import type { TimeOfDay } from "./useTimeOfDay";
 import "./CampusMap.css";
 
 type Props = {
@@ -35,7 +36,7 @@ type Props = {
   myMood: Mood | null;
   myPlaceId: string | null; // 캠퍼스 밖이면 null이고, 내 캐릭터를 그리지 않아요
   onSelectPlace: (placeId: string) => void;
-  isNight: boolean;
+  time: TimeOfDay;
   filter: Filter;
 };
 
@@ -48,13 +49,13 @@ export default function CampusMap({
   myMood,
   myPlaceId,
   onSelectPlace,
-  isNight,
+  time,
   filter,
 }: Props) {
   const { width, height } = layout.map;
   const { svgRef, zoom, viewBox, zoomAt, handlers } = useMapView();
 
-  const time = isNight ? "night" : "day"; // 낮밤 이미지 파일 이름에 들어가요
+  const isNight = time === "night"; // 노을일 때 사람은 낮처럼 보여요
   const amCounted = myStatus && isVisible(myStatus, isNight, filter); // 안 보이는 상태면 인원수에서 빠져요
   const showMe = filter === "all" || filter === myStatus; // 밤에 자는 나는 흐리게라도 보여요
 

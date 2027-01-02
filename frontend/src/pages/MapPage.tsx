@@ -7,6 +7,7 @@ import {
   type PersonOnMap,
   type Status,
 } from "../features/map/mockData";
+import type { TimeOfDay } from "../features/map/useTimeOfDay";
 import MoodPicker from "../features/mood/MoodPicker";
 import type { Mood } from "../features/mood/moodList";
 import type { Me } from "../features/people/profile";
@@ -24,7 +25,7 @@ type Props = {
   onChangeMood: (mood: Mood | null) => void;
   myPlaceId: string | null;
   onSelectPlace: (placeId: string) => void;
-  isNight: boolean;
+  time: TimeOfDay;
   isOffCampus: boolean;
 };
 
@@ -37,7 +38,7 @@ export default function MapPage({
   onChangeMood,
   myPlaceId,
   onSelectPlace,
-  isNight,
+  time,
   isOffCampus,
 }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -63,7 +64,7 @@ export default function MapPage({
         myMood={myMood}
         myPlaceId={isOffCampus ? null : myPlaceId}
         onSelectPlace={onSelectPlace}
-        isNight={isNight}
+        time={time}
         filter={activeFilter}
       />
       <aside className="map-panel">
@@ -88,7 +89,7 @@ export default function MapPage({
           counts={counts}
           value={activeFilter}
           onChange={setFilter}
-          isNight={isNight}
+          isNight={time === "night"}
         />
       </aside>
       <small>© OpenStreetMap contributors</small>

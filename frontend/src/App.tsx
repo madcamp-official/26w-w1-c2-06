@@ -13,7 +13,7 @@ import { saveMe } from "./features/auth/authApi";
 import { isInsideCampus } from "./features/location/campusArea";
 import { useMyLocation } from "./features/location/useMyLocation";
 import { useCampMap } from "./features/map/useCampMap";
-import { useIsNight } from "./features/map/useIsNight";
+import { useTimeOfDay } from "./features/map/useTimeOfDay";
 import type { Me } from "./features/people/profile";
 import LoginPage from "./pages/LoginPage";
 import MapPage from "./pages/MapPage";
@@ -31,7 +31,7 @@ function GoBack() {
 export default function App() {
   // 화면을 옮겨도 그대로 남아야 하는 값은 여기에 둬요
   const [me, setMe] = useState<Me | null>(devMe); // 로그인 전이면 null
-  const isNight = useIsNight();
+  const time = useTimeOfDay();
   const location = useMyLocation(me !== null);
   // 위치를 모르면 캠퍼스 밖이라고 보지 않아요
   const isOffCampus = location !== null && !isInsideCampus(location);
@@ -81,7 +81,7 @@ export default function App() {
                 onChangeMood={(mood) => pick({ mood })}
                 myPlaceId={picked.placeId}
                 onSelectPlace={(placeId) => pick({ placeId })}
-                isNight={isNight}
+                time={time}
                 isOffCampus={isOffCampus}
               />
             }
@@ -121,7 +121,7 @@ export default function App() {
             me ? (
               <GoBack />
             ) : (
-              <LoginPage onLogIn={handleLogIn} isNight={isNight} />
+              <LoginPage onLogIn={handleLogIn} isNight={time === "night"} />
             )
           }
         />

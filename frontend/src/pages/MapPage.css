@@ -1,5 +1,8 @@
 .map-page {
   position: relative;
+  box-sizing: border-box;
+  min-height: calc(100vh - 72px); /* 위쪽 메뉴를 뺀 화면 높이 */
+  background: var(--sky);
 }
 
 /* 지도 오른쪽 빈 곳 위에 패널을 올려요 */
