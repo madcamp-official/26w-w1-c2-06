@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { RequestError } from "../api/request";
 import { logIn, logInWithGoogle } from "../features/auth/authApi";
 import GoogleLogo from "../features/auth/GoogleLogo";
 import PasswordInput from "../features/auth/PasswordInput";
@@ -23,7 +24,12 @@ const crowd = [
   { image: "eat-1", text: "식사중", x: 592, y: 200 },
 ];
 
-const CONNECTION_ERROR = "연결하지 못했어요. 잠시 뒤에 다시 해 주세요.";
+// 서버가 거절했으면 서버가 알려 준 이유를, 아예 연결이 안 됐으면 안내를 보여 줘요
+function getReason(reason: unknown) {
+  return reason instanceof RequestError
+    ? reason.message
+    : "연결하지 못했어요. 잠시 뒤에 다시 해 주세요.";
+}
 
 export default function LoginPage({ onLogIn, isNight }: Props) {
   const navigate = useNavigate();
@@ -44,11 +50,9 @@ export default function LoginPage({ onLogIn, isNight }: Props) {
     setIsSending(true);
     setError("");
     try {
-      const me = await logIn(loginId.trim(), password);
-      if (me) onLogIn(me);
-      else setError("아이디나 비밀번호가 맞지 않아요.");
-    } catch {
-      setError(CONNECTION_ERROR);
+      onLogIn(await logIn(loginId.trim(), password));
+    } catch (reason) {
+      setError(getReason(reason));
     }
     setIsSending(false);
   }
@@ -60,8 +64,8 @@ export default function LoginPage({ onLogIn, isNight }: Props) {
       const me = await logInWithGoogle();
       if (me) onLogIn(me);
       else navigate("/signup/google", { state }); // 처음 온 사람
-    } catch {
-      setError(CONNECTION_ERROR);
+    } catch (reason) {
+      setError(getReason(reason));
     }
     setIsSending(false);
   }

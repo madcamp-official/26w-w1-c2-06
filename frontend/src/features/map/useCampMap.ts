@@ -120,5 +120,5 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
     return () => comeBack()
   }, [isLoaded, isOffCampus])
 
-  return { others, picked, pick, clearPicked: () => setPicked(nothing), error }
+  return { others, picked, pick, error }
 }

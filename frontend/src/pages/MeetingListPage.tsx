@@ -6,7 +6,7 @@ import LoginDialog from "../features/auth/LoginDialog";
 import type { Status } from "../features/map/mockData";
 import MeetingCard from "../features/meeting/MeetingCard";
 import { formatDay } from "../features/meeting/meetingTime";
-import { seenBy, type Meeting } from "../features/meeting/meeting";
+import type { Meeting } from "../features/meeting/meeting";
 import type { Me } from "../features/people/profile";
 import "./MeetingListPage.css";
 
@@ -29,8 +29,8 @@ function groupByDay(meetings: Meeting[]) {
 export default function MeetingListPage({ tab, me, myStatus }: Props) {
   const [isAsking, setIsAsking] = useState(false); // 로그인 안내 창이 열려 있는지
   const { data, error } = useServerData(getMeetings);
-  const openMeetings = (data?.open ?? []).map((meeting) => seenBy(me, meeting));
-  const pastMeetings = (data?.past ?? []).map((meeting) => seenBy(me, meeting));
+  const openMeetings = data?.open ?? [];
+  const pastMeetings = data?.past ?? [];
   const isOpen = tab === "open";
 
   // 로그인 전이면 만들기 화면으로 가지 않고 로그인 안내 창을 열어요

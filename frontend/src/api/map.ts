@@ -1,7 +1,7 @@
 import type { PersonOnMap, Status } from "../features/map/mockData";
 import type { Mood } from "../features/mood/moodList";
-import type { Me, Team } from "../features/people/profile";
-import { devUser, request } from "./request";
+import type { Team } from "../features/people/profile";
+import { request } from "./request";
 
 // 내가 고른 것. 캠퍼스 밖이면 placeId가 null이에요.
 export type MyChoice = {
@@ -9,24 +9,6 @@ export type MyChoice = {
   status: Status;
   mood: Mood | null;
 };
-
-// 확인용 로그인: 주소 뒤에 ?user=2처럼 붙이면 2번 사람이, ?user=guest는 로그인 안 한 사람이 돼요. 로그인을 만들면 지울 거예요.
-const devNames = [
-  "밤샘요정",
-  "라면러버",
-  "졸린판다",
-  "버그사냥꾼",
-  "민트초코",
-  "오리집사",
-];
-export const devMe: Me | null =
-  devUser === "guest"
-    ? null
-    : {
-        team: (((Number(devUser) - 1) % 3) + 1) as Team,
-        nickname: devNames[Number(devUser) - 1] ?? "없는 사람",
-        name: `테스트${devUser}`,
-      };
 
 // 나를 뺀 사람들과 서버에 저장된 내 상태. 서버의 classNo를 화면에서는 team이라고 불러요
 export async function getMap() {

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
+import { RequestError } from "../api/request";
 import {
   checkLoginId,
   checkNickname,
@@ -78,12 +79,15 @@ export default function SignUpPage({ isGoogle = false, onLogIn }: Props) {
     setError("");
     try {
       const me = isGoogle
-        ? await signUpWithGoogle(profile)
+        ? await signUpWithGoogle()
         : await signUp({ loginId, password, ...profile });
-      if (me) onLogIn(me);
-      else setError("그사이 누가 먼저 썼어요. 중복 확인을 다시 해 주세요.");
-    } catch {
-      setError("연결하지 못했어요. 잠시 뒤에 다시 해 주세요.");
+      onLogIn(me);
+    } catch (reason) {
+      setError(
+        reason instanceof RequestError
+          ? reason.message // 이미 가입한 이름이라는 안내도 서버가 보내 줘요
+          : "연결하지 못했어요. 잠시 뒤에 다시 해 주세요.",
+      );
     }
     setIsSending(false);
   }
