@@ -18,10 +18,23 @@ model User {
   classNo      Int // 분반 1, 2, 3
   createdAt    DateTime    @default(now())
   logs         StatusLog[]
+  sessions     Session[]
 
   // 모임 표와 이어 주는 줄이에요. User 표에 칸이 생기지는 않아요.
   hostedMeetings Meeting[]
   joinedMeetings MeetingMember[]
+
+  @@unique([classNo, name]) // 한 사람이 두 번 가입해서 타임랩스에 두 명으로 나오지 않게 해요
+}
+
+// 로그인한 브라우저 하나가 한 줄이에요. 로그아웃하면 그 줄을 지워요.
+// 브라우저의 쿠키에는 진짜 번호가 있고, 여기에는 알아볼 수 없게 바꾼 번호만 있어요
+model Session {
+  id     String @id @db.Char(64)
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 // 누가 언제부터 언제까지 어디서 무엇을 했는지. 한 줄이 한 구간이에요.

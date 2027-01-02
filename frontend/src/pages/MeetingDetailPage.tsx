@@ -11,7 +11,6 @@ import { useServerData } from "../api/useServerData";
 import ConfirmDialog from "../components/ConfirmDialog";
 import LoginDialog from "../features/auth/LoginDialog";
 import type { Status } from "../features/map/mockData";
-import { seenBy } from "../features/meeting/meeting";
 import { getMeetingMessage } from "../features/meeting/meetingMessage";
 import MeetingScene from "../features/meeting/MeetingScene";
 import { getMeetingStatus, isPast } from "../features/meeting/meetingStatus";
@@ -54,7 +53,7 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
       </main>
     );
 
-  const meeting = seenBy(me, data);
+  const meeting = data;
   const { title, content, location, startAt, confirmAt, myRole } = meeting;
   const { minPeople, maxPeople, participantCount } = meeting;
   const isRecruiting = getMeetingStatus(meeting) === "recruiting";

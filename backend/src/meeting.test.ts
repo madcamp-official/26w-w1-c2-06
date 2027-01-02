@@ -87,7 +87,7 @@ before(async () => {
   await prisma.meeting.deleteMany()
   await prisma.user.deleteMany()
   for (const [nickname, classNo] of [['가', 1], ['나', 2], ['다', 3], ['라', 1]] as const) {
-    const data = { name: '비밀이름', passwordHash: '비밀번호', nickname, classNo }
+    const data = { name: `비밀이름${nickname}`, passwordHash: '비밀번호', nickname, classNo }
     ids.push((await prisma.user.create({ data })).id)
   }
 })

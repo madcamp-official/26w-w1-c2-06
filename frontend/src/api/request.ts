@@ -1,7 +1,3 @@
-// 확인용 로그인 번호: 주소 뒤에 ?user=2처럼 붙여요. 로그인을 만들면 지울 거예요.
-export const devUser =
-  new URLSearchParams(window.location.search).get("user") ?? "1";
-
 // 서버가 거절했을 때의 에러. message는 화면에 그대로 보여 줘도 돼요
 export class RequestError extends Error {
   status: number; // 404면 없는 것, 409면 지금은 할 수 없는 일
@@ -16,7 +12,7 @@ export class RequestError extends Error {
 export async function request(method: string, path: string, body?: unknown) {
   const res = await fetch(path, {
     method,
-    headers: { "content-type": "application/json", "x-dev-user": devUser },
+    headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const answer = await res.json().catch(() => null); // 서버가 꺼져 있으면 JSON이 아니에요

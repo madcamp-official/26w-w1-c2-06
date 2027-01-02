@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -8,8 +8,7 @@ import {
   useLocation,
 } from "react-router";
 import TopNav from "./components/TopNav";
-import { devMe } from "./api/map";
-import { saveMe } from "./features/auth/authApi";
+import { getMe, logOut } from "./features/auth/authApi";
 import { isSurelyOutside } from "./features/location/campusArea";
 import { useMyLocation } from "./features/location/useMyLocation";
 import { useCampMap } from "./features/map/useCampMap";
@@ -29,14 +28,34 @@ function GoBack() {
   return <Navigate to={state?.from ?? "/"} replace />;
 }
 
+// 누가 로그인했는지 먼저 서버에 물어보고 화면을 그려요
 export default function App() {
+  const [me, setMe] = useState<Me | null>(); // 로그인 전이면 null, 아직 모르면 undefined
+
+  useEffect(() => {
+    getMe()
+      .then(setMe)
+      .catch(() => setMe(null)); // 서버에 연결이 안 되면 로그인 전 화면을 보여 줘요
+  }, []);
+
+  if (me === undefined) return null;
+  // key가 바뀌면 화면을 처음부터 다시 그려요. 다음 사람에게 앞 사람이 고른 것이 남지 않아요
+  return <CampApp key={me?.nickname} me={me} onChangeMe={setMe} />;
+}
+
+type Props = {
+  me: Me | null;
+  onChangeMe: (me: Me | null) => void;
+};
+
+function CampApp({ me, onChangeMe }: Props) {
   // 화면을 옮겨도 그대로 남아야 하는 값은 여기에 둬요
-  const [me, setMe] = useState<Me | null>(devMe); // 로그인 전이면 null
+  const [logOutError, setLogOutError] = useState("");
   const time = useTimeOfDay();
   const location = useMyLocation(me !== null);
   // 위치를 모르거나 오차 때문에 애매하면 캠퍼스 밖이라고 보지 않아요
   const isOffCampus = location !== null && isSurelyOutside(location);
-  const { others, picked, pick, clearPicked, error } = useCampMap(
+  const { others, picked, pick, error } = useCampMap(
     location,
     isOffCampus,
   );
@@ -44,16 +63,13 @@ export default function App() {
   // 캠퍼스를 벗어나면 Day off, 돌아오면 내가 골랐던 상태로 돌아가요
   const myStatus = isOffCampus ? "off" : picked.status;
 
-  function handleLogIn(newMe: Me) {
-    setMe(newMe);
-    saveMe(newMe);
-  }
-
-  // 다음에 로그인하는 사람에게 내가 고른 것이 남지 않게 처음으로 돌려요
-  function handleLogOut() {
-    setMe(null);
-    saveMe(null);
-    clearPicked();
+  async function handleLogOut() {
+    try {
+      await logOut();
+      onChangeMe(null);
+    } catch {
+      setLogOutError("로그아웃하지 못했어요. 다시 눌러 주세요.");
+    }
   }
 
   return (
@@ -64,7 +80,9 @@ export default function App() {
           element={
             <>
               <TopNav me={me} myStatus={myStatus} onLogOut={handleLogOut} />
-              {error && <p role="alert">{error}</p>}
+              {(logOutError || error) && (
+                <p role="alert">{logOutError || error}</p>
+              )}
               <Outlet />
             </>
           }
@@ -122,13 +140,13 @@ export default function App() {
             me ? (
               <GoBack />
             ) : (
-              <LoginPage onLogIn={handleLogIn} isNight={time === "night"} />
+              <LoginPage onLogIn={onChangeMe} isNight={time === "night"} />
             )
           }
         />
         <Route
           path="/signup"
-          element={me ? <GoBack /> : <SignUpPage key="own" onLogIn={handleLogIn} />}
+          element={me ? <GoBack /> : <SignUpPage key="own" onLogIn={onChangeMe} />}
         />
         <Route
           path="/signup/google"
@@ -136,7 +154,7 @@ export default function App() {
             me ? (
               <GoBack />
             ) : (
-              <SignUpPage key="google" isGoogle onLogIn={handleLogIn} />
+              <SignUpPage key="google" isGoogle onLogIn={onChangeMe} />
             )
           }
         />

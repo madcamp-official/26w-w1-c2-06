@@ -63,7 +63,7 @@ before(async () => {
     ["다", 2],
   ] as const) {
     const data = {
-      name: "비밀이름",
+      name: `비밀이름${nickname}`,
       passwordHash: "비밀번호",
       nickname,
       classNo,

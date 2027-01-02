@@ -1,4 +1,5 @@
 import express from "express";
+import { authRouter } from "./auth/router.ts";
 import { handleError, HttpError } from "./global/http.ts";
 import { meetingRouter } from "./meeting/router.ts";
 import { placeRouter } from "./place/router.ts";
@@ -10,6 +11,7 @@ export const app = express();
 
 // 요청은 위에서 아래로 차례대로 지나가요
 app.use(express.json());
+app.use(authRouter);
 app.use(placeRouter);
 app.use(statusRouter);
 app.use(meetingRouter);

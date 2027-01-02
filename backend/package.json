@@ -12,7 +12,7 @@
     "db:meetings": "node --env-file=.env prisma/seed-meetings.ts",
     "dev": "node --env-file=.env src/index.ts",
     "start": "node src/index.ts",
-    "test": "DATABASE_URL=mysql://root@127.0.0.1:3307/camp_mood_test DEV_LOGIN=1 sh -c 'prisma migrate deploy && node --test src/map.test.ts'",
+    "test": "DATABASE_URL=mysql://root@127.0.0.1:3307/camp_mood_test DEV_LOGIN=1 sh -c 'prisma migrate deploy && node --test --test-concurrency=1 \"src/**/*.test.ts\"'",
     "typecheck": "tsc",
     "postinstall": "prisma generate",
     "db:studio": "TZ=UTC node --env-file=.env node_modules/prisma/build/index.js studio",
