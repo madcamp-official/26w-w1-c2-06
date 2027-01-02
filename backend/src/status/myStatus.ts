@@ -2,7 +2,7 @@ import { prisma } from "../global/db.ts";
 import type { Choice } from "./checkChoice.ts";
 import type { Status } from "./statusList.ts";
 
-// 다시 누르지 않으면 이 시간 뒤에 지도에서 사라져요.
+// 다시 누르지 않으면 이 시간 뒤에 기본 캐릭터가 돼요.
 // 보통 얼마나 걸리는 일인지 어림잡은 값이에요. 써 보고 여기 숫자만 고치면 돼요.
 export const keepHours: Record<Status, number> = {
   study: 2,
@@ -10,6 +10,10 @@ export const keepHours: Record<Status, number> = {
   eat: 1,
   rest: 1,
   off: 12,
+  exercise: 2,
+  game: 2,
+  clean: 1,
+  social: 2,
   idle: 12,
 };
 

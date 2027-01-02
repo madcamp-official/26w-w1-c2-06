@@ -48,7 +48,7 @@ erDiagram
 | id | INT | 기록 번호 (PK) |
 | userId | INT | 누구의 기록인지. User의 id (FK) |
 | placeId | VARCHAR | 건물. 캠퍼스 밖이면 비어 있음 |
-| status | VARCHAR | study, sleep, eat, rest, off |
+| status | VARCHAR | study, sleep, eat, rest, off, exercise, game, clean, social, idle |
 | mood | VARCHAR | panic, cruise, lazy, sleepy, hungry, cry, debate, fun. 안 고르면 비어 있음 |
 | startedAt | DATETIME | 시작 시각 |
 | endedAt | DATETIME | 끝 시각. 처음에는 예정 시각을 적고, 상태를 바꾸면 그때로 고침 |
@@ -61,12 +61,12 @@ erDiagram
 | 2 | kaimaru | eat | hungry | 15:00 | 16:00 (예정) |
 
 - 지금 지도에 보이는 것: endedAt이 아직 안 지난 기록
-- 마이페이지 공부 시간: study 기록의 시작부터 끝까지를 모두 더한 값
+- 마이페이지 몰입 시간: study 기록의 시작부터 끝까지를 모두 더한 값
 
 ## 상태별 끝 시간
 
-다시 누르지 않으면 이 시간 뒤에 지도에서 사라집니다.
+다시 누르지 않으면 이 시간 뒤에 기본 캐릭터로 보입니다.
 
-| 공부중 | 자는중 | 식사중 | 휴식중 | Day off |
-|---|---|---|---|---|
-| 2시간 | 8시간 | 1시간 | 1시간 | 12시간 |
+| 몰입중 | 자는중 | 식사중 | 휴식중 | Day off | 운동중 | 게임중 | 청소중 | 친목중 |
+|---|---|---|---|---|---|---|---|---|
+| 2시간 | 8시간 | 1시간 | 1시간 | 12시간 | 2시간 | 2시간 | 1시간 | 2시간 |

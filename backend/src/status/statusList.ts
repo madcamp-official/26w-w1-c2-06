@@ -15,11 +15,15 @@ export const placeIds = [
 
 // 프론트의 features/status/statusList.ts
 export const statusList = [
-  "study", // 공부중
+  "study", // 몰입중
   "sleep", // 자는중
   "eat", // 식사중
   "rest", // 휴식중
   "off", // Day off
+  "exercise", // 운동중
+  "game", // 게임중
+  "clean", // 청소중
+  "social", // 친목중
   "idle", // 상태를 안 고른 기본 캐릭터
 ] as const;
 export type Status = (typeof statusList)[number];
