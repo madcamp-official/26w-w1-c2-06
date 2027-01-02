@@ -7,6 +7,7 @@ export const statusLabels: Record<Status, string> = {
   eat: '식사중',
   rest: '휴식중',
   off: 'Day off',
+  idle: '', // 기본 캐릭터는 글씨가 없어요
 }
 
 export const statusList = Object.keys(statusLabels) as Status[]

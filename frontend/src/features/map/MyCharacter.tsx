@@ -33,8 +33,9 @@ export default function MyCharacter({
   const bubbleWidth = 108;
   const bubbleHeight = 30;
 
-  // 밤에는 자는중과 Day off 캐릭터를 반투명하게 표시
-  const isAsleep = isNight && (status === "sleep" || status === "off");
+  // 밤에는 자는중, Day off, 기본 캐릭터를 반투명하게 표시
+  const isAsleep =
+    isNight && (status === "sleep" || status === "off" || status === "idle");
 
   return (
     <g
@@ -60,38 +61,49 @@ export default function MyCharacter({
       {/* 기분 이모티콘 */}
       {mood && <MoodBadge mood={mood} characterSize={size} ratio={0.7} />}
 
-      {/* 머리 위 말풍선 */}
-      <g
-        transform={`translate(0 ${-height}) scale(${bubbleScale}) translate(0 ${-14 - bubbleHeight})`}
-      >
-        <rect
-          x={-bubbleWidth / 2}
-          width={bubbleWidth}
-          height={bubbleHeight}
-          rx={15}
-          fill="#ffe27a"
-          stroke="#2b2a26"
-          strokeWidth={1.5}
-        />
-
+      {/* 머리 위 말풍선. 기본 캐릭터는 글씨 없이 나를 가리키는 화살표만 보여요 */}
+      {status === "idle" ? (
         <path
-          d={`M-6 ${bubbleHeight - 1} L0 ${bubbleHeight + 7} L6 ${bubbleHeight - 1}`}
+          transform={`translate(0 ${-height}) scale(${bubbleScale})`}
+          d="M-9 -20 H9 L0 -7 Z"
           fill="#ffe27a"
           stroke="#2b2a26"
-          strokeWidth={1.5}
+          strokeWidth={2}
+          strokeLinejoin="round"
         />
-
-        <text
-          y={bubbleHeight / 2 + 1}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fontSize={15}
-          fontWeight={700}
-          fill="#2b2a26"
+      ) : (
+        <g
+          transform={`translate(0 ${-height}) scale(${bubbleScale}) translate(0 ${-14 - bubbleHeight})`}
         >
-          {text}
-        </text>
-      </g>
+          <rect
+            x={-bubbleWidth / 2}
+            width={bubbleWidth}
+            height={bubbleHeight}
+            rx={15}
+            fill="#ffe27a"
+            stroke="#2b2a26"
+            strokeWidth={1.5}
+          />
+
+          <path
+            d={`M-6 ${bubbleHeight - 1} L0 ${bubbleHeight + 7} L6 ${bubbleHeight - 1}`}
+            fill="#ffe27a"
+            stroke="#2b2a26"
+            strokeWidth={1.5}
+          />
+
+          <text
+            y={bubbleHeight / 2 + 1}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fontSize={15}
+            fontWeight={700}
+            fill="#2b2a26"
+          >
+            {text}
+          </text>
+        </g>
+      )}
     </g>
   );
 }

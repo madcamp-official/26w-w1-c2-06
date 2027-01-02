@@ -1,4 +1,10 @@
-import { METERS_PER_LAT, METERS_PER_LNG, type LatLng } from './campusArea'
+import {
+  isSurelyOutside,
+  METERS_PER_LAT,
+  METERS_PER_LNG,
+  type LatLng,
+  type MyLocation,
+} from './campusArea'
 
 // 지도에 있는 9곳의 실제 위치 [위도, 경도]. 기숙사는 여러 동이에요.
 // 출처: © OpenStreetMap contributors
@@ -27,7 +33,7 @@ const placeSpots: Record<string, [number, number][]> = {
   pond: [[36.36801, 127.36258]],
 }
 
-const MAX_DISTANCE = 120 // 이보다 멀면(미터) 어느 건물에도 있지 않다고 봐요
+const MAX_ERROR = 500 // 이보다 더(미터) 틀릴 수 있으면 어느 건물인지 알 수 없어요
 const MIN_GAIN = 20 // 경계에서 왔다 갔다 하지 않게, 이만큼은 더 가까워야 옮겨요
 
 function getDistance(from: LatLng, placeId: string) {
@@ -37,15 +43,20 @@ function getDistance(from: LatLng, placeId: string) {
   return Math.min(...distances)
 }
 
-// 가장 가까운 건물. 근처에 없으면 null이에요. nowPlaceId는 지금까지 있던 건물이에요
-export function findNearestPlace(location: LatLng, nowPlaceId: string | null) {
+// 9곳 중 가장 가까운 건물. 캠퍼스 밖이거나 오차가 너무 크면 null이에요.
+// nowPlaceId는 지금까지 있던 건물이에요
+export function findNearestPlace(location: MyLocation, nowPlaceId: string | null) {
+  if (isSurelyOutside(location) || location.accuracy > MAX_ERROR) return null
+
   const placeIds = Object.keys(placeSpots)
   const nearest = placeIds.reduce((a, b) =>
     getDistance(location, b) < getDistance(location, a) ? b : a,
   )
-  const distance = getDistance(location, nearest)
-  if (distance > MAX_DISTANCE) return null
 
-  const stays = nowPlaceId && getDistance(location, nowPlaceId) < distance + MIN_GAIN
+  // 오차가 클수록 확실히 가까워졌을 때만 옮겨요
+  const minGain = Math.max(MIN_GAIN, location.accuracy)
+  const stays =
+    nowPlaceId &&
+    getDistance(location, nowPlaceId) < getDistance(location, nearest) + minGain
   return stays ? nowPlaceId : nearest
 }

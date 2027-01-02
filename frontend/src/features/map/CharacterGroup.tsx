@@ -19,6 +19,7 @@ const variants: Record<Status, number> = {
   eat: 6,
   rest: 3,
   off: 3,
+  idle: 1,
 };
 
 type Props = {
@@ -88,9 +89,11 @@ export default function CharacterGroup({
               width={width}
               height={height}
               preserveAspectRatio="xMidYMax meet"
-              opacity={isNight && status === "off" ? 0.55 : 1}
+              opacity={
+                isNight && (status === "off" || status === "idle") ? 0.55 : 1
+              }
             />
-            {bubbleScale !== null && (
+            {bubbleScale !== null && text && (
               <g
                 transform={`translate(0 ${-height}) scale(${bubbleScale}) translate(0 -26)`}
               >

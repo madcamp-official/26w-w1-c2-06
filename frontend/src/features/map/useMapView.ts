@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { MouseEvent, PointerEvent } from 'react'
+import type { PointerEvent } from 'react'
 import detail from './detail-layout.json'
 import layout from './map-layout.json'
 
 const { width: MAP_WIDTH, height: MAP_HEIGHT } = layout.map
-const DRAG_START = 5 // 이만큼(px) 움직여야 클릭이 아니라 끌기로 봐요
+const DRAG_START = 5 // 이만큼(px) 움직여야 끌기로 봐요
 const WHEEL_PAUSE = 200 // 휠이 이만큼(ms) 멈추면 새로 굴린 것으로 봐요
 
 // zoom: 배율(1이면 지도 전체), x와 y: 화면 왼쪽 위에 보이는 지도 좌표
@@ -108,9 +108,7 @@ export function useMapView() {
     })
   }
 
-  // 지도를 끌다가 놓았을 때 건물이 눌리지 않게 막아요
-  function onClickCapture(e: MouseEvent) {
-    if (drag.current?.moved) e.stopPropagation()
+  function onPointerUp() {
     drag.current = null
   }
 
@@ -119,6 +117,6 @@ export function useMapView() {
     zoom: view.zoom,
     viewBox: `${view.x} ${view.y} ${MAP_WIDTH / view.zoom} ${MAP_HEIGHT / view.zoom}`,
     zoomAt,
-    handlers: { onPointerDown, onPointerMove, onClickCapture },
+    handlers: { onPointerDown, onPointerMove, onPointerUp },
   }
 }

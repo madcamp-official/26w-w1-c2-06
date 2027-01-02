@@ -6,7 +6,7 @@ import "./TopNav.css";
 
 type Props = {
   me: Me | null; // 로그인 전이면 null
-  myStatus: Status | null; // 아직 안 골랐으면 null
+  myStatus: Status;
   onLogOut: () => void;
 };
 
@@ -33,12 +33,10 @@ export default function TopNav({ me, myStatus, onLogOut }: Props) {
 
       {me ? (
         <div className="top-nav-me">
-          {myStatus && (
-            <img src={`/assets/characters/${myStatus}-1.svg`} alt="" />
-          )}
+          <img src={`/assets/characters/${myStatus}-1.svg`} alt="" />
           <span>
             {me.nickname}
-            {myStatus && ` · ${statusLabels[myStatus]}`}
+            {statusLabels[myStatus] && ` · ${statusLabels[myStatus]}`}
           </span>
           <button onClick={onLogOut}>로그아웃</button>
         </div>

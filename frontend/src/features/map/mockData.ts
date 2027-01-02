@@ -1,7 +1,8 @@
 import type { Mood } from "../mood/moodList";
 import type { PublicProfile } from "../people/profile";
 
-export type Status = "study" | "sleep" | "eat" | "rest" | "off";
+// idle은 아직 안 골랐거나 시간이 지난 사람이에요. 글씨 없는 기본 캐릭터로 보여요
+export type Status = "study" | "sleep" | "eat" | "rest" | "off" | "idle";
 
 // 골라 보기에서 고른 값
 export type Filter = Status | "all";
@@ -42,6 +43,7 @@ export function getTotalCounts(others: PersonOnMap[]) {
     eat: 0,
     rest: 0,
     off: 0,
+    idle: 0,
   };
   for (const { status } of others) total[status] += 1;
   return total;
