@@ -57,18 +57,89 @@
   line-height: 1.5;
 }
 
-/* 글씨가 없는 기본 캐릭터는 칸 가운데에 조금 크게 */
-.status-button:last-child {
+/* 제목과 접기(x) 버튼 */
+.status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.status-head h2 {
+  margin: 0;
+}
+
+.status-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -3px -4px -3px 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--button);
+  cursor: pointer;
+}
+
+.status-close:hover {
+  background: var(--button-hover);
+}
+
+.status-close img {
+  width: 15px;
+  height: 15px;
+}
+
+/* 펼쳤을 때는 세 줄이 화면에 다 들어가게 조금 작게 */
+.status-grid.open {
+  gap: 6px;
+}
+
+.status-grid.open .status-button {
+  gap: 2px;
+  padding: 6px 4px;
+}
+
+.status-grid.open img {
+  width: 44px;
+  height: 47px;
+}
+
+/* 여섯 번째 칸: 점 세 개 */
+.status-more {
+  position: relative;
   justify-content: center;
 }
 
-.status-button:last-child img {
-  width: 62px;
-  height: 66px;
+.status-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.status-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* 숨은 상태를 골라 두었을 때는 점을 오른쪽 위에 작게 */
+.status-more.picked .status-dots {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  gap: 3px;
+}
+
+.status-more.picked .status-dots i {
+  width: 4px;
+  height: 4px;
 }
 
 /* 지금 고른 상태 */
-.status-button[aria-pressed='true'] {
+.status-button[aria-pressed='true'],
+.status-more.picked {
   border-color: #2b2a26;
   background: #ffe27a;
   color: #2b2a26;

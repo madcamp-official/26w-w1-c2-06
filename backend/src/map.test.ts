@@ -169,6 +169,21 @@ test("동시에 여러 번 눌러도 지금 상태는 하나다", async () => {
   );
 });
 
+test("새 상태도 남길 수 있고, 정해진 시간 뒤에 끝난다", async () => {
+  for (const status of ["exercise", "game", "clean", "social"] as const) {
+    await prisma.statusLog.deleteMany();
+    assert.equal((await put(1, { placeId: "gym", status })).code, 200);
+    assert.deepEqual((await call(0, "GET", "/api/map")).body.data.others, [
+      { ...idlePerson, placeId: "gym", status },
+    ]);
+    const log = await prisma.statusLog.findFirstOrThrow();
+    assert.equal(
+      log.endedAt.getTime() - log.startedAt.getTime(),
+      keepHours[status] * HOUR,
+    );
+  }
+});
+
 test("캠퍼스 밖은 Day off만 되고 지도에 안 보인다", async () => {
   assert.equal((await put(1, { placeId: null, status: "off" })).code, 200);
   assert.deepEqual((await call(0, "GET", "/api/map")).body.data.others, []);

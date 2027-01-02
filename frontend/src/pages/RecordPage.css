@@ -2,7 +2,7 @@
   position: relative;
   box-sizing: border-box;
   height: calc(100vh - 72px); /* 위쪽 메뉴를 뺀 화면 높이 */
-  min-height: 720px; /* 오른쪽 패널이 잘리지 않게 */
+  min-height: 752px; /* 오른쪽 패널이 잘리지 않게 */
   overflow: hidden;
   word-break: keep-all;
 }
