@@ -1,0 +1,14 @@
+name: Render 배포
+
+on:
+  push:
+    branches: [chore/deploy] # 나중에 main으로 바꿔요
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Render에 배포 요청하기
+        env:
+          HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error -o /dev/null "$HOOK_URL"
