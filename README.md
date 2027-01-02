@@ -12,8 +12,8 @@
 
 | 이름 | 학교 | GitHub | 역할 |
 |---|---|---|---|
-| 이시은 |  | [selee6047](https://github.com/selee6047) | 화면(지도, 모임, 로그인) 디자인과 개발, 모임 API와 DB |
-| 장지웅 |  | [jiwoong83](https://github.com/jiwoong83) | 지도 API와 DB, 실시간 반영, 지도 화면과 서버 연결, 위치 연동 |
+| 이시은 | 이화여자대학교 | [selee6047](https://github.com/selee6047) | 화면(지도, 모임, 로그인) 디자인과 개발, 모임 API와 DB |
+| 장지웅 | 고려대학교 | [jiwoong83](https://github.com/jiwoong83) | 지도 API와 DB, 실시간 반영, 지도 화면과 서버 연결, 위치 연동 |
 
 ---
 
