@@ -1,4 +1,5 @@
 import type { Status } from "../map/mockData";
+import { getMyImage } from "../status/characterImage";
 import { PEOPLE_MAX, PEOPLE_MIN } from "./meetingForm";
 import PeopleBar from "./PeopleBar";
 import "./PeoplePicker.css";
@@ -52,7 +53,7 @@ export default function PeoplePicker({
 }: Props) {
   // 첫 자리는 나, 최소 인원까지는 진한 점선, 나머지는 연한 점선
   const seats = Array.from({ length: maxPeople }, (_, i) => {
-    if (i === 0) return `${myStatus}-1`;
+    if (i === 0) return getMyImage(myStatus);
     return i < minPeople ? "seat-needed" : "seat-optional";
   });
 

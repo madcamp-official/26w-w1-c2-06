@@ -1,5 +1,6 @@
 import { useState } from "react";
 import GuestCard from "../features/auth/GuestCard";
+import type { LatLng } from "../features/location/campusArea";
 import CampusMap from "../features/map/CampusMap";
 import {
   getTotalCounts,
@@ -24,6 +25,7 @@ type Props = {
   myMood: Mood | null;
   onChangeMood: (mood: Mood | null) => void;
   myPlaceId: string | null;
+  myLocation: LatLng | null;
   time: TimeOfDay;
   isOffCampus: boolean;
 };
@@ -36,6 +38,7 @@ export default function MapPage({
   myMood,
   onChangeMood,
   myPlaceId,
+  myLocation,
   time,
   isOffCampus,
 }: Props) {
@@ -62,6 +65,7 @@ export default function MapPage({
         myStatus={myStatus}
         myMood={myMood}
         myPlaceId={isOffCampus ? null : myPlaceId}
+        myLocation={myLocation}
         time={time}
         filter={activeFilter}
       />

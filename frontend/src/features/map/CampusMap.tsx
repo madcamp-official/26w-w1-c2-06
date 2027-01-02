@@ -1,20 +1,18 @@
 import type { Mood } from "../mood/moodList";
 import type { Me } from "../people/profile";
+import { getPersonImage } from "../status/characterImage";
 import BuildingName from "./BuildingName";
-import CharacterGroup from "./CharacterGroup";
+import type { LatLng } from "../location/campusArea";
+import CharacterGroup, { type PlacedPerson } from "./CharacterGroup";
 import { GlowGradient } from "./Glow";
 import MyCharacter from "./MyCharacter";
 import PlaceLabel from "./PlaceLabel";
 import detail from "./detail-layout.json";
 import layout from "./map-layout.json";
+import { getCloseCharacter, getCloseGap, isNameCovered } from "./closeLayout";
 import {
-  getCloseCharacter,
-  getCloseSpacing,
-  isNameCovered,
-} from "./closeLayout";
-import {
-  closePlaces,
   detailPlaces,
+  getSpot,
   otherBuildings,
   overviewPlaces,
 } from "./mapPlaces";
@@ -25,6 +23,7 @@ import {
   type PersonOnMap,
   type Status,
 } from "./mockData";
+import { spreadPeople } from "./spreadPeople";
 import { useMapView } from "./useMapView";
 import type { TimeOfDay } from "./useTimeOfDay";
 import "./CampusMap.css";
@@ -35,9 +34,13 @@ type Props = {
   myStatus: Status;
   myMood: Mood | null;
   myPlaceId: string | null; // 캠퍼스 밖이면 null이고, 내 캐릭터를 그리지 않아요
+  myLocation: LatLng | null; // 방금 잡힌 내 위치. 모르면 건물 가운데에 서요
   time: TimeOfDay;
   filter: Filter;
 };
+
+// 전체 지도에서 캐릭터 한 명의 크기
+const overviewCharacter = { width: 42, height: 45 };
 
 const ZOOM_STEP = 1.6; // +, - 버튼을 한 번 누를 때의 배율
 
@@ -47,6 +50,7 @@ export default function CampusMap({
   myStatus,
   myMood,
   myPlaceId,
+  myLocation,
   time,
   filter,
 }: Props) {
@@ -61,34 +65,60 @@ export default function CampusMap({
   const isDetail = zoom >= detail.detailFromZoom;
   const isClose = zoom >= detail.closeFromZoom;
 
-  let places = overviewPlaces;
-  if (isDetail) places = detailPlaces;
-  if (isClose) places = closePlaces;
+  const places = isDetail ? detailPlaces : overviewPlaces;
+  const labelScale = (isDetail ? 0.87 : 1) / zoom;
+
+  let characterSize = overviewCharacter;
+  if (isDetail) characterSize = detail.character;
+  if (isClose) characterSize = getCloseCharacter(zoom);
+
+  let gap = { x: characterSize.width * 0.55, y: characterSize.height * 0.38 };
+  if (isClose) gap = getCloseGap(zoom);
 
   // 로그인 전에는 내 캐릭터가 없어요
   const mySpotId = me ? myPlaceId : null;
-  const myPlace = places.find((place) => place.id === mySpotId);
-  let characterSize = layout.character;
-  if (isDetail) characterSize = detail.character;
-  if (isClose) characterSize = getCloseCharacter(zoom);
-  const labelScale = (isDetail ? 0.87 : 1) / zoom;
+  const mySpot =
+    showMe && mySpotId ? getSpot(myLocation, mySpotId, isDetail) : null;
 
-  let spacing = { x: 1, y: 1 };
-  if (isDetail) spacing = detail.crowdSlotScale;
-  if (isClose) spacing = getCloseSpacing(zoom);
+  // 사람마다 실제 위치에 세우고, 겹치는 사람만 조금씩 밀어내요
+  const visible = others
+    .map((person) => ({
+      ...person,
+      image: getPersonImage(person.status, person.nickname),
+    }))
+    .filter(({ status }) => isVisible(status, isNight, filter));
+  const spots = visible.map(({ location, placeId }) =>
+    getSpot(location ?? null, placeId, isDetail),
+  );
+  if (mySpot) spots.push(mySpot); // 나는 맨 끝이고, 밀리지 않아요
+  const spread = spreadPeople(spots, gap, mySpot ? visible.length : -1);
 
-  // 가까이 보면 사람에게 가려지는 건물 이름은 숨겨요
-  const people = isClose
-    ? places.flatMap(({ id, crowd }) =>
-        layout.crowdSlots
-          .slice(0, getVisiblePeople(others, id, isNight, filter).length)
-          .map((slot) => ({
-            x: crowd.x + slot.x * spacing.x,
-            y: crowd.y + slot.y * spacing.y,
-          })),
-      )
-    : [];
-  if (isClose && showMe && myPlace) people.push(myPlace.me);
+  const characters: PlacedPerson[] = visible
+    .map((person, i) => ({ ...person, ...spread[i] }))
+    .sort((a, b) => a.y - b.y); // 아래쪽 사람이 앞에 오게
+
+  // 주요 건물의 이름표. 가까이 봤을 때 사람에게 가려지면 숨겨요
+  const placeLabels = places
+    .filter(
+      (place) =>
+        !isClose || !isNameCovered(place, spread, labelScale, characterSize),
+    )
+    .map((place) => {
+      const isMine = place.id === mySpotId;
+
+      return (
+        <PlaceLabel
+          key={place.id}
+          place={place}
+          count={
+            getVisiblePeople(others, place.id, isNight, filter).length +
+            (isMine && amCounted ? 1 : 0)
+          }
+          selected={isMine}
+          scale={labelScale}
+        />
+      );
+    });
 
   return (
     <div className="campus-map">
@@ -128,7 +158,7 @@ export default function CampusMap({
             .filter(
               (building) =>
                 zoom >= building.minZoom &&
-                !isNameCovered(building, people, labelScale, characterSize),
+                !isNameCovered(building, spread, labelScale, characterSize),
             )
             .map((building) => (
               <BuildingName
@@ -139,47 +169,25 @@ export default function CampusMap({
               />
             ))}
 
-        {/* 건물 주변 캐릭터 */}
-        {places.map((place) => (
-          <CharacterGroup
-            key={place.id}
-            others={others}
-            placeId={place.id}
-            crowd={place.crowd}
-            size={characterSize}
-            spacing={spacing}
-            bubbleScale={isClose ? labelScale : null}
-            isNight={isNight}
-            filter={filter}
-          />
-        ))}
+        {/* 사람들. key가 바뀌면 지도가 바뀔 때 미끄러지지 않고 바로 옮겨져요 */}
+        <CharacterGroup
+          key={isDetail ? "detail-people" : "overview-people"}
+          characters={characters}
+          size={characterSize}
+          bubbleScale={isClose ? labelScale : null}
+          isNight={isNight}
+        />
 
-        {/* 주요 건물의 이름표 */}
-        {places.map((place) => {
-          const isMine = place.id === mySpotId;
-
-          return (
-            <PlaceLabel
-              key={place.id}
-              place={place}
-              count={
-                getVisiblePeople(others, place.id, isNight, filter).length +
-                (isMine && amCounted ? 1 : 0)
-              }
-              selected={isMine}
-              scale={labelScale}
-            />
-          );
-        })}
+        {placeLabels}
 
         {/* 내 캐릭터. key가 바뀌면 지도가 바뀔 때 미끄러지지 않고 바로 옮겨져요 */}
-        {me && showMe && myPlace && (
+        {me && mySpot && (
           <MyCharacter
             key={isDetail ? "detail" : "overview"}
             me={me}
             status={myStatus}
             mood={myMood}
-            position={myPlace.me}
+            position={mySpot}
             size={characterSize}
             bubbleScale={labelScale}
             isNight={isNight}

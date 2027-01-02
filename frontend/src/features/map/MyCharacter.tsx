@@ -3,6 +3,7 @@ import MoodBadge from "../mood/MoodBadge";
 import type { Mood } from "../mood/moodList";
 import NamePlate from "../people/NamePlate";
 import type { Me } from "../people/profile";
+import { getMyImage } from "../status/characterImage";
 import { statusLabels } from "../status/statusList";
 import type { Point } from "./mapPlaces";
 import { glowingStatuses, type Status } from "./mockData";
@@ -47,7 +48,7 @@ export default function MyCharacter({
       )}
 
       <image
-        href={`/assets/characters/${status}-1.svg`}
+        href={`/assets/characters/${getMyImage(status)}.svg`}
         x={-width / 2}
         y={-height}
         width={width}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import NoticeDialog from '../../components/NoticeDialog'
 import type { Status } from '../map/mockData'
+import { getMyImage } from './characterImage'
 import { statusLabels, statusList } from './statusList'
 import './StatusPicker.css'
 
@@ -35,7 +36,7 @@ export default function StatusPicker({ value, hint, onChange, isOffCampus }: Pro
               disabled={isOffCampus}
               onClick={() => handleClick(status)}
             >
-              <img src={`/assets/characters/${status}-1.svg`} alt="" />
+              <img src={`/assets/characters/${getMyImage(status)}.svg`} alt="" />
               {statusLabels[status]}
             </button>
           ))}

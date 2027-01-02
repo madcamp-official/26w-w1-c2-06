@@ -8,7 +8,7 @@ import {
 
 // 지도에 있는 9곳의 실제 위치 [위도, 경도]. 기숙사는 여러 동이에요.
 // 출처: © OpenStreetMap contributors
-const placeSpots: Record<string, [number, number][]> = {
+export const placeSpots: Record<string, [number, number][]> = {
   'dorm-north': [
     [36.37378, 127.35835], // N14 사랑관
     [36.37383, 127.35751], // N16 소망관

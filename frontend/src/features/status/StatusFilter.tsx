@@ -1,4 +1,5 @@
 import type { Filter, Status } from "../map/mockData";
+import { getMyImage } from "./characterImage";
 import { statusLabels, statusList } from "./statusList";
 import "./StatusFilter.css";
 
@@ -24,7 +25,7 @@ export default function StatusFilter({ counts, value, onChange }: Props) {
     ...statuses.map((status) => ({
       id: status as Filter,
       label: statusLabels[status],
-      icon: `/assets/characters/${status}-1.svg`,
+      icon: `/assets/characters/${getMyImage(status)}.svg`,
       count: counts[status],
     })),
   ];

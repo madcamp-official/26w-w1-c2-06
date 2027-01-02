@@ -1,6 +1,7 @@
 import { Link, NavLink, useLocation } from "react-router";
 import type { Status } from "../features/map/mockData";
 import type { Me } from "../features/people/profile";
+import { getMyImage } from "../features/status/characterImage";
 import { statusLabels } from "../features/status/statusList";
 import "./TopNav.css";
 
@@ -33,7 +34,7 @@ export default function TopNav({ me, myStatus, onLogOut }: Props) {
 
       {me ? (
         <div className="top-nav-me">
-          <img src={`/assets/characters/${myStatus}-1.svg`} alt="" />
+          <img src={`/assets/characters/${getMyImage(myStatus)}.svg`} alt="" />
           <span>
             {me.nickname}
             {statusLabels[myStatus] && ` · ${statusLabels[myStatus]}`}

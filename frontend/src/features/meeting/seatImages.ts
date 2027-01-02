@@ -1,4 +1,5 @@
 import type { Status } from "../map/mockData";
+import { getMyImage } from "../status/characterImage";
 import type { Meeting } from "./meeting";
 
 // 참여한 사람에게 차례로 보여 줄 캐릭터
@@ -6,10 +7,10 @@ const characters = [
   "eat-1",
   "study-2",
   "off-1",
-  "rest-2",
-  "study-1",
-  "eat-3",
-  "off-3",
+  "rest-1",
+  "study-4",
+  "eat-1",
+  "study-6",
   "rest-1",
 ];
 
@@ -27,7 +28,7 @@ export function getSeatImages(
   mySeat = getMySeat(meeting),
 ) {
   return Array.from({ length: seatCount }, (_, i) => {
-    if (i === mySeat) return `${myStatus}-1`; // 나는 지금 내 상태로 보여요
+    if (i === mySeat) return getMyImage(myStatus); // 나는 지금 내 상태로 보여요
     if (i < meeting.participantCount)
       return characters[(meeting.id * 3 + i) % characters.length];
     return i < meeting.minPeople ? "seat-needed" : "seat-optional"; // 진한 점선은 최소 인원까지

@@ -11,15 +11,15 @@ export function getCloseCharacter(zoom: number) {
   };
 }
 
-// 가까이 볼 때(배율 3부터) 사람 사이 간격의 배율.
+// 가까이 볼 때(배율 3부터) 사람 사이의 거리.
 // 머리 위 말풍선과 발밑 이름표가 앞뒤, 옆 사람과 겹치지 않을 만큼 벌려요.
 // 말풍선과 이름표는 확대해도 크기가 그대로라서, 멀리 볼수록 더 벌려야 해요
-export function getCloseSpacing(zoom: number): Point {
-  const labelHeight = 80; // 말풍선과 이름표를 합친 높이
-  const rowGap = 17.6; // map-layout.json의 crowdSlots에서 앞뒤 줄 사이
+export function getCloseGap(zoom: number): Point {
+  const labelWidth = 92; // 이름표의 너비
+  const labelHeight = 90; // 말풍선과 이름표를 합친 높이
   return {
-    x: 5.2 / zoom,
-    y: (getCloseCharacter(zoom).height + labelHeight / zoom) / rowGap,
+    x: labelWidth / zoom,
+    y: getCloseCharacter(zoom).height + labelHeight / zoom,
   };
 }
 

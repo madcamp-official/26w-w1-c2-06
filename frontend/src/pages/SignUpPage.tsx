@@ -218,7 +218,7 @@ export default function SignUpPage({ isGoogle = false, onLogIn }: Props) {
           <div>
             <div className="form-label">다른 사람에게 이렇게 보여요</div>
             <div className="profile-preview">
-              <img src="/assets/characters/study-1.svg" alt="" />
+              <img src="/assets/characters/study-2.svg" alt="" />
               <div className={nickname ? "profile-plate" : "profile-plate blank"}>
                 <small>{team ? `${team}분반` : "분반"}</small>
                 <strong>{nickname || "닉네임"}</strong>

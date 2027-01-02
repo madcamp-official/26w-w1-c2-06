@@ -54,8 +54,8 @@ const campusBoundary: [number, number][] = [
 export const METERS_PER_LAT = 111_320
 export const METERS_PER_LNG = METERS_PER_LAT * Math.cos((36.37 * Math.PI) / 180)
 
-// 캠퍼스까지의 거리(미터). 경계 안이면 0이에요
-function getCampusDistance({ lat, lng }: LatLng) {
+// 나와 가장 가까운 캠퍼스 안의 자리와 거기까지의 거리(미터). 안에 있으면 내 자리 그대로예요
+function findCampusSpot({ lat, lng }: LatLng) {
   // 내 위치를 (0, 0)으로 두고 경계를 미터로 바꿔요
   const points = campusBoundary.map(([pointLat, pointLng]) => ({
     x: (pointLng - lng) * METERS_PER_LNG,
@@ -64,6 +64,7 @@ function getCampusDistance({ lat, lng }: LatLng) {
 
   let inside = false
   let distance = Infinity // 경계까지 가장 가까운 거리
+  let spot: LatLng = { lat, lng } // 그때의 경계 위의 자리
 
   points.forEach((a, i) => {
     const b = points[(i + 1) % points.length]
@@ -75,13 +76,24 @@ function getCampusDistance({ lat, lng }: LatLng) {
 
     // 나와 가장 가까운 변 위의 점까지 거리
     const t = Math.min(1, Math.max(0, -(a.x * dx + a.y * dy) / (dx * dx + dy * dy)))
-    distance = Math.min(distance, Math.hypot(a.x + t * dx, a.y + t * dy))
+    const x = a.x + t * dx
+    const y = a.y + t * dy
+    if (Math.hypot(x, y) < distance) {
+      distance = Math.hypot(x, y)
+      spot = { lat: lat + y / METERS_PER_LAT, lng: lng + x / METERS_PER_LNG }
+    }
   })
 
-  return inside ? 0 : distance
+  return inside ? { lat, lng, distance: 0 } : { ...spot, distance }
+}
+
+// 오차 때문에 경계 바로 밖으로 잡힌 사람을 캠퍼스 안쪽 끝으로 옮겨요
+export function moveIntoCampus(location: LatLng): LatLng {
+  const { lat, lng } = findCampusSpot(location)
+  return { lat, lng }
 }
 
 // 오차를 생각해도 밖일 때만 true예요. 안인지 밖인지 애매하면 false예요
 export function isSurelyOutside(location: MyLocation) {
-  return getCampusDistance(location) > MARGIN + location.accuracy
+  return findCampusSpot(location).distance > MARGIN + location.accuracy
 }
