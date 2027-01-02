@@ -12,8 +12,10 @@ import layout from "./map-layout.json";
 import { getCloseCharacter, getCloseGap, isNameCovered } from "./closeLayout";
 import {
   detailPlaces,
+  getCrowdGap,
   getSpot,
   otherBuildings,
+  overviewCharacter,
   overviewPlaces,
 } from "./mapPlaces";
 import {
@@ -38,9 +40,6 @@ type Props = {
   time: TimeOfDay;
   filter: Filter;
 };
-
-// 전체 지도에서 캐릭터 한 명의 크기
-const overviewCharacter = { width: 42, height: 45 };
 
 const ZOOM_STEP = 1.6; // +, - 버튼을 한 번 누를 때의 배율
 
@@ -72,7 +71,7 @@ export default function CampusMap({
   if (isDetail) characterSize = detail.character;
   if (isClose) characterSize = getCloseCharacter(zoom);
 
-  let gap = { x: characterSize.width * 0.55, y: characterSize.height * 0.38 };
+  let gap = getCrowdGap(characterSize);
   if (isClose) gap = getCloseGap(zoom);
 
   // 로그인 전에는 내 캐릭터가 없어요

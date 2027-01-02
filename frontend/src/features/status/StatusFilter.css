@@ -23,6 +23,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  box-sizing: border-box;
   width: 100%;
   padding: 2px 10px 2px 8px;
   white-space: nowrap;
@@ -34,6 +35,10 @@
   font-size: 15px;
   font-weight: 600;
   text-align: left;
+}
+
+/* 지도 탭에서는 눌러서 골라 봐요. 기록 탭에서는 보기만 해요 */
+:where(button).filter-row {
   cursor: pointer;
 }
 
@@ -49,7 +54,7 @@
   color: var(--count);
 }
 
-.filter-row:hover {
+:where(button).filter-row:hover {
   background: var(--button);
 }
 
@@ -71,4 +76,10 @@
 
 :root[data-theme='night'] .filter-row[aria-pressed='true'] .filter-all-icon {
   filter: none;
+}
+
+.filter-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  opacity: 0.7;
 }

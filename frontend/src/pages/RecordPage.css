@@ -2,7 +2,7 @@
   position: relative;
   box-sizing: border-box;
   height: calc(100vh - 72px); /* 위쪽 메뉴를 뺀 화면 높이 */
-  min-height: 752px; /* 오른쪽 패널이 잘리지 않게 */
+  min-height: 656px; /* 오른쪽 패널이 잘리지 않게 */
   overflow: hidden;
   word-break: keep-all;
 }
@@ -131,7 +131,8 @@
   width: 344px;
 }
 
-.record-side section {
+/* 달력. 아래 인원 칸은 지도 탭의 것을 그대로 써요 */
+.record-calendar {
   box-sizing: border-box;
   min-width: 0;
   padding: 16px 18px 14px;
@@ -140,21 +141,32 @@
   background: var(--panel);
 }
 
-.record-side h2 {
+.record-calendar h2 {
   margin: 0;
   font-size: 18px;
   line-height: 24px;
 }
 
-.record-side p {
+.record-calendar p {
   margin: 2px 0 8px;
   color: var(--muted);
   font-size: 14.5px;
   font-weight: 500;
 }
 
-/* 메뉴의 검은 아이콘도 재생 중인 시각에 맞춰 뒤집어요 */
-:root[data-page="record"] .top-nav-menu a:not(.active) .icon {
+.record-side .status-filter {
+  margin-top: 0;
+}
+
+.record-page > small {
+  position: absolute;
+  right: 28px;
+  bottom: 8px;
+}
+
+/* 검은 아이콘도 재생 중인 시각에 맞춰 뒤집어요 */
+:root[data-page="record"] .top-nav-menu a:not(.active) .icon,
+.record-side .filter-all-icon {
   filter: invert(var(--icon-invert));
 }
 

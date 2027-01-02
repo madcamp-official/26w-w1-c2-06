@@ -6,6 +6,14 @@ import layout from "./map-layout.json";
 
 export type Point = { x: number; y: number };
 
+// 전체 지도에서 캐릭터 한 명의 크기
+export const overviewCharacter = { width: 42, height: 45 };
+
+// 모여 있는 사람끼리 떨어질 거리. 살짝 겹쳐 보여요
+export function getCrowdGap(size: { width: number; height: number }): Point {
+  return { x: size.width * 0.55, y: size.height * 0.38 };
+}
+
 // 지도 위의 장소 하나. 전체 지도와 확대 지도가 같은 모양의 데이터를 써요.
 export type MapPlace = {
   id: string;

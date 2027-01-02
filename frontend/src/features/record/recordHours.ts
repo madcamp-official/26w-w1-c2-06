@@ -5,31 +5,14 @@ import { statusList } from "../status/statusList";
 
 export type Hour = {
   counts: Record<string, number>; // 건물마다 지도에 보이는 사람 수
-  spots: Record<string, Status[]>; // 건물마다 자리에 선 사람의 상태. 자리는 9개예요
+  spots: Record<string, Status[]>; // 건물마다 첫 번째 자리부터 선 사람의 상태
   total: Record<Status, number>; // 캠프 전체의 상태별 사람 수
 };
 
-const MAX_SPOTS = layout.crowdSlots.length;
-
-// 자리가 모자라면 많은 상태에 더 많이 주면서, 적은 상태도 한 명은 보이게 골라요
-function chooseStatuses(counts: Count[]) {
-  const given = counts.map(({ status, count }) => ({ status, count, used: 0 }));
-  const total = counts.reduce((sum, { count }) => sum + count, 0);
-  const chosen: Status[] = [];
-  while (chosen.length < Math.min(total, MAX_SPOTS)) {
-    const next = given.reduce((a, b) =>
-      b.count / (b.used + 1) > a.count / (a.used + 1) ? b : a,
-    );
-    next.used++;
-    chosen.push(next.status);
-  }
-  return chosen;
-}
-
 // 한 시간 전과 상태가 같은 자리는 그대로 두고, 나머지 사람을 빈자리에 세워요
-function seat(chosen: Status[], before: Status[]) {
-  const left = [...chosen];
-  const seats = chosen.map((_, i) => {
+function seat(people: Status[], before: Status[]) {
+  const left = [...people];
+  const seats = people.map((_, i) => {
     const same = left.indexOf(before[i]);
     return same < 0 ? null : left.splice(same, 1)[0];
   });
@@ -51,7 +34,10 @@ export function toHours(record: Count[][]): Hour[] {
           placeId === id && isVisible(status, isNight, "all"),
       );
       counts[id] = here.reduce((sum, { count }) => sum + count, 0);
-      spots[id] = seat(chooseStatuses(here), hours[hour - 1]?.spots[id] ?? []);
+      const people = here.flatMap(({ status, count }) =>
+        Array<Status>(count).fill(status),
+      );
+      spots[id] = seat(people, hours[hour - 1]?.spots[id] ?? []);
     }
 
     const total = Object.fromEntries(

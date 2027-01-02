@@ -20,7 +20,7 @@ function change(time: number, from: number, to: number) {
 }
 
 // 밤의 정도: 0은 낮, 0.5는 노을, 1은 밤.
-// 5시대와 18시대는 지도 탭처럼 노을이고, 그 앞뒤로 서서히 이어져요
+// 오전 5~6시와 오후 5~7시는 지도 탭처럼 노을이고, 그 앞뒤로 서서히 이어져요
 export function getNight(time: number) {
   if (time < 12) {
     return 1 - 0.5 * change(time, 4.3, 5.1) - 0.5 * change(time, 5.9, 6.7);
@@ -47,7 +47,6 @@ const colors = {
   picked: ["#2b2a26", "#ffe27a"],
   "picked-text": ["#ffffff", "#2b2a26"],
   muted: ["#5c5a52", "#c5cae6"],
-  bar: ["#a9cf63", "#ffe27a"], // 상태별 인원 막대
 };
 // 지도 그림의 바탕색과 같아야 경계가 안 보여요
 export const DAY_SKY = "#fffdfc";

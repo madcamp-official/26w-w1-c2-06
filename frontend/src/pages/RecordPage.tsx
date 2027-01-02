@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { getFirstDay, getRecord } from "../api/records";
 import RecordCalendar from "../features/record/RecordCalendar";
-import RecordCounts from "../features/record/RecordCounts";
 import RecordPlayer from "../features/record/RecordPlayer";
 import SkyIcon from "../features/record/SkyIcon";
 import TimelapseMap from "../features/record/TimelapseMap";
@@ -21,6 +20,7 @@ import {
   getSky,
 } from "../features/record/sky";
 import { useTimelapse } from "../features/record/useTimelapse";
+import StatusFilter from "../features/status/StatusFilter";
 import "./RecordPage.css";
 
 // 메뉴와 글자 판이 진짜 시각이 아니라 재생 중인 시각의 색을 쓰게 해요
@@ -93,10 +93,6 @@ export default function RecordPage() {
   const hour = Math.min(23, Math.floor(time));
   const now = hours?.[hour] ?? emptyHour;
   const next = hours?.[hour + 1] ?? now;
-  const totals = (hours ?? []).map(({ total }) =>
-    Object.values(total).reduce((sum, count) => sum + count, 0),
-  );
-  const people = Math.max(1, ...totals);
 
   const panelNight = getPanelNight(time);
   usePageColors(panelNight);
@@ -111,7 +107,12 @@ export default function RecordPage() {
   if (!error && firstDay !== undefined && !picked) {
     notice =
       "아직 볼 수 있는 기록이 없어요. 오늘 기록은 내일부터 볼 수 있어요.";
-  } else if (!error && hours && totals.every((total) => total === 0)) {
+  } else if (
+    !error &&
+    hours?.every(({ total }) =>
+      Object.values(total).every((count) => count === 0),
+    )
+  ) {
     notice = "이날은 캠퍼스에 남은 기록이 없어요.";
   }
 
@@ -177,8 +178,12 @@ export default function RecordPage() {
           value={picked?.day ?? null}
           onPick={handlePick}
         />
-        <RecordCounts time={time} now={now} next={next} people={people} />
+        <StatusFilter
+          title={`${formatHour(hour)}에 캠프에 있는 사람`}
+          counts={now.total}
+        />
       </aside>
+      <small>© OpenStreetMap contributors</small>
     </main>
   );
 }
