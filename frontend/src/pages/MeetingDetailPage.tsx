@@ -1,20 +1,16 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useCallback, useState } from "react";
+import { Link, useParams } from "react-router";
+import { getMeeting } from "../api/meetings";
+import { RequestError } from "../api/request";
+import { useServerData } from "../api/useServerData";
 import ConfirmDialog from "../components/ConfirmDialog";
 import LoginDialog from "../features/auth/LoginDialog";
 import type { Status } from "../features/map/mockData";
+import { seenBy } from "../features/meeting/meeting";
 import { getMeetingMessage } from "../features/meeting/meetingMessage";
 import MeetingScene from "../features/meeting/MeetingScene";
-import { getMeetingStatus } from "../features/meeting/meetingStatus";
+import { getMeetingStatus, isPast } from "../features/meeting/meetingStatus";
 import { formatDay, formatTime } from "../features/meeting/meetingTime";
-import {
-  deleteMeeting,
-  findMeeting,
-  isPast,
-  joinMeeting,
-  leaveMeeting,
-  seenBy,
-} from "../features/meeting/mockMeetings";
 import type { Me } from "../features/people/profile";
 import "./MeetingListPage.css"; // meeting-page, meeting-wrap을 같이 써요
 import "./MeetingDetailPage.css";
@@ -27,29 +23,30 @@ type Props = {
 };
 
 export default function MeetingDetailPage({ me, myStatus }: Props) {
-  const navigate = useNavigate();
-  const { meetingId } = useParams(); // 주소의 /meetings/1에서 1
-  const [found, setMeeting] = useState(() => findMeeting(Number(meetingId)));
-  const meeting = found && seenBy(me, found);
+  const { meetingId = "" } = useParams(); // 주소의 /meetings/1에서 1
+  const load = useCallback(() => getMeeting(meetingId), [meetingId]);
+  const { data, error } = useServerData(load);
   const [isAsking, setIsAsking] = useState(false); // 확인 창이 열려 있는지
-  const [, setNow] = useState(0);
 
-  // 화면을 켜 둔 사이에 확정 시간이 지나면 바뀌도록 10초마다 다시 그려요
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 10_000);
-    return () => clearInterval(timer);
-  }, []);
+  // 보고 있는 사이에 만든 사람이 지워도 404가 와요
+  const isGone = error instanceof RequestError && error.status === 404;
 
-  if (!meeting)
+  let text = "모임을 불러오고 있어요.";
+  if (error)
+    text = "모임을 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.";
+  if (isGone) text = "모임을 찾을 수 없어요. 삭제된 모임일 수 있어요.";
+
+  if (!data || isGone)
     return (
       <main className="meeting-page">
         <div className="meeting-wrap meeting-empty">
-          <p>모임을 찾을 수 없어요. 삭제된 모임일 수 있어요.</p>
+          <p role="status">{text}</p>
           <Link to="/meetings">모임 목록으로</Link>
         </div>
       </main>
     );
 
+  const meeting = seenBy(me, data);
   const { title, content, location, startAt, confirmAt, myRole } = meeting;
   const { minPeople, maxPeople, participantCount } = meeting;
   const isRecruiting = getMeetingStatus(meeting) === "recruiting";
@@ -80,19 +77,17 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
   const countAfterLeave = participantCount - 1;
   const neededAfterLeave = minPeople - countAfterLeave;
 
+  // 스텝 6에서 서버와 연결할 곳이에요
   function handleJoin() {
     if (!me) setIsAsking(true); // 로그인 안내 창을 열어요
-    else if (meeting) setMeeting(joinMeeting(meeting));
   }
 
   function handleLeave() {
-    if (meeting) setMeeting(leaveMeeting(meeting));
     setIsAsking(false);
   }
 
   function handleDelete() {
     setIsAsking(false);
-    if (meeting && deleteMeeting(meeting)) navigate("/meetings");
   }
 
   return (
@@ -103,13 +98,17 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
           모임 목록
         </Link>
 
-        <MeetingScene meeting={meeting} me={me} myStatus={myStatus} />
+        <MeetingScene meeting={meeting} myStatus={myStatus} />
 
         <aside className="detail-panel">
           <dl>
             {infos.map(({ icon, label, value }) => (
               <div key={icon}>
-                <img className="icon" src={`/assets/icons/${icon}.svg`} alt="" />
+                <img
+                  className="icon"
+                  src={`/assets/icons/${icon}.svg`}
+                  alt=""
+                />
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
