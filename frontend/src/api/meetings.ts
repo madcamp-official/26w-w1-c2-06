@@ -1,0 +1,57 @@
+import type {
+  Meeting,
+  MeetingDetail,
+  Member,
+} from "../features/meeting/meeting";
+import type { Team } from "../features/people/profile";
+import { request } from "./request";
+
+// 서버는 분반을 classNo라고 부르고, 화면에서는 team이라고 불러요
+type ServerMember = Omit<Member, "team"> & { classNo: Team };
+type ServerDetail = Omit<MeetingDetail, "members"> & {
+  members: ServerMember[];
+};
+
+function toDetail({ members, ...meeting }: ServerDetail): MeetingDetail {
+  return {
+    ...meeting,
+    members: members.map(({ classNo, ...member }) => ({
+      ...member,
+      team: classNo,
+    })),
+  };
+}
+
+// 모집 중인 모임과 지난 모임을 한 번에 받아요
+export async function getMeetings(): Promise<{
+  open: Meeting[];
+  past: Meeting[];
+}> {
+  const [open, past] = await Promise.all([
+    request("GET", "/api/meetings"),
+    request("GET", "/api/meetings/past"),
+  ]);
+  return { open, past };
+}
+
+// 모임 하나. 내용과 모인 사람까지 있어요
+export async function getMeeting(id: string) {
+  return toDetail(await request("GET", `/api/meetings/${id}`));
+}
+
+// 참여하기. 바뀐 모임을 돌려줘요
+export async function joinMeeting(id: number) {
+  return toDetail(await request("POST", `/api/meetings/${id}/participants`));
+}
+
+// 참여 취소. 바뀐 모임을 돌려줘요
+export async function leaveMeeting(id: number) {
+  return toDetail(
+    await request("DELETE", `/api/meetings/${id}/participants/me`),
+  );
+}
+
+// 모임 삭제. 만든 사람만 할 수 있어요
+export async function deleteMeeting(id: number) {
+  await request("DELETE", `/api/meetings/${id}`);
+}
