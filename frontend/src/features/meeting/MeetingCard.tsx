@@ -1,4 +1,6 @@
 import { Link } from "react-router";
+import { getMeeting } from "../../api/meetings";
+import { preload } from "../../api/serverCache";
 import type { Status } from "../map/mockData";
 import MeetingSeats from "./MeetingSeats";
 import { getMeetingStatus } from "./meetingStatus";
@@ -47,8 +49,18 @@ export default function MeetingCard({
     .filter(Boolean)
     .join(" ");
 
+  // 마우스를 올리면 모임을 미리 받아 둬서, 누르면 바로 열려요
+  function handleHover() {
+    if (id) preload(`meeting-${id}`, () => getMeeting(String(id)));
+  }
+
   return (
-    <Link to={`/meetings/${id}`} className={className}>
+    // 방금 올려서 아직 번호가 없는 모임(0)은 눌러도 목록에 있어요
+    <Link
+      to={id ? `/meetings/${id}` : "/meetings"}
+      className={className}
+      onPointerEnter={handleHover}
+    >
       <h3>{title}</h3>
 
       <div className="meeting-info">

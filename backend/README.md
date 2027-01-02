@@ -23,7 +23,7 @@ npm test           # 자동 검사
 | `POST /api/auth/login` | 로그인 | `{ "loginId", "password" }` |
 | `POST /api/auth/logout` | 이 브라우저만 로그아웃 | |
 | `GET /api/map` | 나를 뺀 사람들의 분반·닉네임·건물·상태·기분(`others`)과 내 상태(`me`). 로그인 안 해도 볼 수 있어요 | |
-| `GET /api/map/live` | 지도가 바뀔 때마다 알림 받기(SSE). 알림이 오면 `GET /api/map`을 다시 불러요 | |
+| `GET /api/map/live` | 바뀔 때마다 알림 받기(SSE). `person`은 바뀐 한 사람, `meetings`는 모임이 바뀜, 이름 없는 `changed`는 `GET /api/map`을 다시 부르라는 뜻이에요 | |
 | `PUT /api/me/status` | 상태 남기기·바꾸기. 같은 값을 다시 보내면 끝 시간 연장 | `{ "placeId": "n1", "status": "study", "mood": "hungry" }` |
 | `DELETE /api/me/status` | 지도에서 지우기 (기록은 남아요) | |
 | `GET /api/records` | 기록이 시작된 날(`firstDay`). 기록이 없으면 `null` | |
@@ -31,7 +31,7 @@ npm test           # 자동 검사
 | `GET /api/meetings` | 모집 중이거나 확정된 모임. 로그인 안 해도 볼 수 있어요 | |
 | `GET /api/meetings/past` | 끝났거나 무산된 모임. 로그인 안 해도 볼 수 있어요 | |
 | `GET /api/meetings/:meetingId` | 모임 하나의 내용과 모인 사람. 실명은 성사된 모임의 참여자에게만 보내요 | |
-| `POST /api/meetings` | 모임 만들기. 만든 사람이 방장이자 첫 참여자가 돼요 | `{ "title", "content", "location", "startAt", "confirmAt", "minPeople", "maxPeople" }` |
+| `POST /api/meetings` | 모임 만들기. 만든 사람이 방장이자 첫 참여자가 되고, 모임 번호(`id`)만 돌려줘요 | `{ "title", "content", "location", "startAt", "confirmAt", "minPeople", "maxPeople" }` |
 | `POST /api/meetings/:meetingId/participants` | 모임 참여하기. 확정 시간 전까지만 돼요 | |
 | `DELETE /api/meetings/:meetingId/participants/me` | 내 참여 취소. 확정 시간 전까지만 되고, 방장은 못 해요 | |
 | `DELETE /api/meetings/:meetingId` | 모임 삭제. 방장만, 확정 시간 전까지만 돼요 | |

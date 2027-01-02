@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { findUserId, getUserId, requireUser } from '../global/auth.ts'
 import { HttpError, sendOk } from '../global/http.ts'
+import { tellMeetingsChanged } from '../place/live.ts'
 import { checkMeeting } from './checkMeeting.ts'
 import { createMeeting } from './createMeeting.ts'
 import { deleteMeeting } from './deleteMeeting.ts'
@@ -36,12 +37,13 @@ meetingRouter.get('/api/meetings/:meetingId', async (req, res) => {
   sendOk(res, '모임을 조회했습니다.', meeting)
 })
 
-// 모임 만들기. 로그인한 사람만 할 수 있어요
+// 모임 만들기. 로그인한 사람만 할 수 있어요. 화면은 목록으로 돌아가니까 번호만 돌려줘요
 meetingRouter.post('/api/meetings', requireUser, async (req, res) => {
   const userId = getUserId(res)
   const newMeeting = checkMeeting(req.body, new Date())
   const meetingId = await createMeeting(userId, newMeeting)
-  sendOk(res, '모임을 만들었습니다.', await getMeeting(meetingId, userId))
+  tellMeetingsChanged()
+  sendOk(res, '모임을 만들었습니다.', { id: meetingId })
 })
 
 // 참여하기. 바뀐 모임을 돌려줘서 화면을 바로 고칠 수 있어요
@@ -49,6 +51,7 @@ meetingRouter.post('/api/meetings/:meetingId/participants', requireUser, async (
   const meetingId = toMeetingId(req.params.meetingId)
   const userId = getUserId(res)
   await joinMeeting(meetingId, userId)
+  tellMeetingsChanged()
   sendOk(res, '모임에 참여했습니다.', await getMeeting(meetingId, userId))
 })
 
@@ -57,11 +60,13 @@ meetingRouter.delete('/api/meetings/:meetingId/participants/me', requireUser, as
   const meetingId = toMeetingId(req.params.meetingId)
   const userId = getUserId(res)
   await leaveMeeting(meetingId, userId)
+  tellMeetingsChanged()
   sendOk(res, '참여를 취소했습니다.', await getMeeting(meetingId, userId))
 })
 
 // 모임 삭제. 방장만 할 수 있어요
 meetingRouter.delete('/api/meetings/:meetingId', requireUser, async (req, res) => {
   await deleteMeeting(toMeetingId(req.params.meetingId), getUserId(res))
+  tellMeetingsChanged()
   sendOk(res, '모임을 삭제했습니다.')
 })

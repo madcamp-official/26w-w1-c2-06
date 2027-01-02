@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { watchMeetings } from "./meetings";
+import { getLoading, getSaved, setSaved } from "./serverCache";
 
-const REFRESH_TIME = 10_000; // 다른 사람이 바꾼 것도 보이게 10초마다 다시 받아요
+const REFRESH_TIME = 10_000; // 알림을 놓쳐도 바뀐 것이 보이게 10초마다 다시 받아요
 
-// 화면을 열 때 서버에서 받아 오고, 열어 둔 동안 계속 새로 받아요.
+// 화면을 열면 전에 받은 것을 먼저 보여 주고, 열어 둔 동안 계속 새로 받아요.
+// key는 무엇을 받았는지 구별하는 이름이에요. 예: "meetings", "meeting-1"
 // load는 렌더링마다 새로 만들어지지 않는 함수여야 해요
-export function useServerData<T>(load: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null); // 아직 못 받았으면 null
+export function useServerData<T>(key: string, load: () => Promise<T>) {
+  const [data, setData] = useState(() => getSaved<T>(key)); // 아직 못 받았으면 null
   const [error, setError] = useState<unknown>(null);
   const lastTurn = useRef(0); // 몇 번째 요청인지
 
@@ -16,9 +19,11 @@ export function useServerData<T>(load: () => Promise<T>) {
 
   const refresh = useCallback(() => {
     const turn = ++lastTurn.current;
-    load().then(
+    // 미리 받는 중이면 새로 묻지 않고 그 답을 써요
+    (getLoading<T>(key) ?? load()).then(
       (newData) => {
         if (turn !== lastTurn.current) return; // 늦게 온 옛 답은 버려요
+        setSaved(key, newData);
         setData(newData);
         setError(null);
       },
@@ -26,22 +31,25 @@ export function useServerData<T>(load: () => Promise<T>) {
         if (turn === lastTurn.current) setError(newError);
       },
     );
-  }, [load]);
+  }, [key, load]);
 
   // 참여하기처럼 서버가 바뀐 것을 바로 돌려줬을 때 써요
   const replace = useCallback(
     (newData: T) => {
       ignoreOld();
+      setSaved(key, newData);
       setData(newData);
       setError(null);
     },
-    [ignoreOld],
+    [key, ignoreOld],
   );
 
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, REFRESH_TIME);
+    const stopWatching = watchMeetings(refresh); // 누가 바꾸면 바로 다시 받아요
     return () => {
+      stopWatching();
       clearInterval(timer);
       ignoreOld();
     };

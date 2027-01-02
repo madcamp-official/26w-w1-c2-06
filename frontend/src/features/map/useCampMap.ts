@@ -1,17 +1,40 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { getMap, saveMyStatus, watchMap, type MyChoice } from '../../api/map'
+import {
+  getMap,
+  saveMyStatus,
+  watchMap,
+  type ChangedPerson,
+  type MyChoice,
+} from '../../api/map'
 import type { MyLocation } from '../location/campusArea'
 import { findNearestPlace } from '../location/nearestPlace'
 import type { Mood } from '../mood/moodList'
 import type { PersonOnMap, Status } from './mockData'
+import { takeFirstMap } from './preloadMap'
 
 // 화면에서 지금 골라진 것. 상태를 안 골랐으면 idle(기본 캐릭터), 건물을 모르면 null이에요
 type Picked = { placeId: string | null; status: Status; mood: Mood | null }
 
 const nothing: Picked = { placeId: null, status: 'idle', mood: null }
 
+// 바뀐 한 사람만 고쳐요. 처음 보는 사람이면 넣고, 캠퍼스 밖으로 나갔으면 빼요
+function changePerson(others: PersonOnMap[], changed: ChangedPerson) {
+  const { placeId } = changed
+  const isSame = (person: PersonOnMap) => person.nickname === changed.nickname
+  if (placeId === null) return others.filter((person) => !isSame(person))
+
+  const next = { ...changed, placeId }
+  return others.some(isSame)
+    ? others.map((person) => (isSame(person) ? next : person))
+    : [...others, next]
+}
+
 // 서버에서 지도를 받아 오고, 내가 고른 것과 내 위치를 서버에 저장해요
-export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
+export function useCampMap(
+  location: MyLocation | null,
+  isOffCampus: boolean,
+  myNickname: string | undefined, // 로그인 전이면 undefined
+) {
   const [others, setOthers] = useState<PersonOnMap[]>([])
   const [picked, setPicked] = useState<Picked>(nothing)
   const [nearPlaceId, setNearPlaceId] = useState<string | null>(null)
@@ -20,10 +43,12 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
   const saveCount = useRef(0) // 지금까지 저장한 횟수
   const savingCount = useRef(0) // 아직 답을 기다리는 저장의 수
 
+  const personCount = useRef(0) // 다른 사람이 바뀌었다는 알림을 받은 횟수
+
   // 처음 열 때 내 상태까지 한 번 받아요
   useEffect(() => {
     let isOld = false // 늦게 온 옛 답이 그사이 고른 것을 되돌리지 않게 해요
-    getMap()
+    takeFirstMap()
       .then((map) => {
         if (isOld) return
         setOthers(map.others)
@@ -49,22 +74,30 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
   })
 
   // 다른 사람이 바꾸면 새로고침하지 않아도 지도가 바뀌어요
-  useEffect(
-    () =>
-      watchMap(() => {
-        const countBefore = saveCount.current
-        getMap()
-          .then((map) => {
-            setOthers(map.others)
-            // 받는 사이에 내가 새로 고른 것이 있으면 옛 답이라 쓰지 않아요
-            const isFresh =
-              savingCount.current === 0 && saveCount.current === countBefore
-            if (isFresh) syncMe(map.me)
-          })
-          .catch(() => {}) // 다음 알림에 다시 받아요
-      }),
-    [],
-  )
+  useEffect(() => {
+    function refresh() {
+      const countBefore = saveCount.current
+      const personBefore = personCount.current
+      getMap()
+        .then((map) => {
+          // 받는 사이에 누가 바뀌었으면 옛 답이라 다시 받아요
+          if (personCount.current !== personBefore) return refresh()
+          setOthers(map.others)
+          // 받는 사이에 내가 새로 고른 것이 있으면 옛 답이라 쓰지 않아요
+          const isFresh =
+            savingCount.current === 0 && saveCount.current === countBefore
+          if (isFresh) syncMe(map.me)
+        })
+        .catch(() => {}) // 다음 알림에 다시 받아요
+    }
+
+    return watchMap(refresh, (person) => {
+      // 다른 탭에서 내가 바꿨으면 내 상태까지 다시 받아요
+      if (person.nickname === myNickname) return refresh()
+      personCount.current += 1
+      setOthers((others) => changePerson(others, person))
+    })
+  }, [myNickname])
 
   function save(next: Picked, before: Picked) {
     const { placeId, status, mood } = next

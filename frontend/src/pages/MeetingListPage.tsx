@@ -28,7 +28,7 @@ function groupByDay(meetings: Meeting[]) {
 
 export default function MeetingListPage({ tab, me, myStatus }: Props) {
   const [isAsking, setIsAsking] = useState(false); // 로그인 안내 창이 열려 있는지
-  const { data, error } = useServerData(getMeetings);
+  const { data, error } = useServerData("meetings", getMeetings);
   const openMeetings = data?.open ?? [];
   const pastMeetings = data?.past ?? [];
   const isOpen = tab === "open";

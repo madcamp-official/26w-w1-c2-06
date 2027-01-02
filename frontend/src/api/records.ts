@@ -9,7 +9,17 @@ export async function getFirstDay(): Promise<string | null> {
   return (await request("GET", "/api/records")).firstDay;
 }
 
-// 하루의 기록. 0시부터 23시까지 24칸이에요
-export async function getRecord(day: string): Promise<Count[][]> {
-  return (await request("GET", `/api/records/${day}`)).hours;
+const savedDays = new Map<string, Promise<Count[][]>>();
+
+// 하루의 기록. 0시부터 23시까지 24칸이에요. 지난 날은 바뀌지 않아서 한 번만 받아요
+export function getRecord(day: string) {
+  const saved = savedDays.get(day);
+  if (saved) return saved;
+
+  const hours: Promise<Count[][]> = request("GET", `/api/records/${day}`).then(
+    (data) => data.hours,
+  );
+  savedDays.set(day, hours);
+  hours.catch(() => savedDays.delete(day)); // 못 받았으면 다음에 다시 받아요
+  return hours;
 }
