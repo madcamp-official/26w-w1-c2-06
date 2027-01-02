@@ -14,7 +14,7 @@ function getTimeOfDay(): TimeOfDay {
   const koreaHour = (new Date().getUTCHours() + 9) % 24;
   if (koreaHour === 5) return "dusk"; // 오전 5~6시
   if (koreaHour === 17 || koreaHour === 18) return "dusk"; // 오후 5~7시
-  //   if (koreaHour < 5 || koreaHour >= 19) return "night";
+  if (koreaHour < 5 || koreaHour >= 19) return "night";
   return "day";
 }
 
