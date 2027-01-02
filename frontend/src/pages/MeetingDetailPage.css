@@ -120,6 +120,9 @@
   font-size: 14.5px;
   line-height: 20px;
 }
+.detail-message span.bad {
+  color: var(--bad);
+}
 
 .detail-button {
   display: flex;
