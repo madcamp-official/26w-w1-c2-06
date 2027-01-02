@@ -35,7 +35,6 @@ type Props = {
   myStatus: Status;
   myMood: Mood | null;
   myPlaceId: string | null; // 캠퍼스 밖이면 null이고, 내 캐릭터를 그리지 않아요
-  onSelectPlace: (placeId: string) => void;
   time: TimeOfDay;
   filter: Filter;
 };
@@ -48,7 +47,6 @@ export default function CampusMap({
   myStatus,
   myMood,
   myPlaceId,
-  onSelectPlace,
   time,
   filter,
 }: Props) {
@@ -156,7 +154,7 @@ export default function CampusMap({
           />
         ))}
 
-        {/* 주요 건물의 클릭 영역과 이름표 */}
+        {/* 주요 건물의 이름표 */}
         {places.map((place) => {
           const isMine = place.id === mySpotId;
 
@@ -170,7 +168,6 @@ export default function CampusMap({
               }
               selected={isMine}
               scale={labelScale}
-              onSelect={me ? () => onSelectPlace(place.id) : null}
             />
           );
         })}

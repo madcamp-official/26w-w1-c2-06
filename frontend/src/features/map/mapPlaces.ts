@@ -8,7 +8,7 @@ type Box = Point & { width: number; height: number };
 export type MapPlace = {
   id: string;
   name: string;
-  areas: Box[]; // 클릭할 수 있는 건물 영역
+  isGroup: boolean; // 여러 동이 모인 기숙사인지
   label: Point; // 이름표의 위쪽 가운데
   crowd: Point; // 사람 무리의 기준점
   me: Point; // 내 캐릭터의 발밑 가운데
@@ -56,7 +56,7 @@ function besideBuilding(building: Box, crowd: Point, gap: number): Point {
 export const overviewPlaces: MapPlace[] = layout.places.map((place) => ({
   id: place.id,
   name: place.name,
-  areas: [place.building],
+  isGroup: false,
   label: place.label,
   crowd: place.crowd,
   me:
@@ -77,14 +77,14 @@ export const detailPlaces: MapPlace[] = layout.places.map((place) => {
   return {
     id: place.id,
     name: place.name,
-    areas: buildings.map((b) => b.box),
+    isGroup,
     // 여러 동이 모인 기숙사는 사람 무리 바로 아래에 이름표를 달아요
     label: isGroup ? { x: crowd.x, y: crowd.y + 3 } : buildings[0].label,
     crowd,
     me: detailMySpots[place.id] ?? besideBuilding(buildings[0].box, crowd, 14),
   };
 });
-// 이름표가 바로 아래 건물의 클릭 영역에 덮이지 않게, 위쪽 건물을 나중에 그려요
+// 이름표가 겹치면 위쪽 건물의 것이 앞에 보이게, 위쪽 건물을 나중에 그려요
 detailPlaces.sort((a, b) => b.label.y - a.label.y);
 
 // 배율 3부터는 말풍선과 이름표까지 보여서 자리가 더 필요해요.
@@ -115,7 +115,7 @@ export const closePlaces: MapPlace[] = detailPlaces.map((place) => {
   const me = move(place.me, closeMyShifts[place.id]);
   // 기숙사 이름표는 무리 바로 아래라서, 사람 이름표만큼 더 내려요
   const label =
-    place.areas.length > 1 ? { x: crowd.x, y: crowd.y + 13 } : place.label;
+    place.isGroup ? { x: crowd.x, y: crowd.y + 13 } : place.label;
   return { ...place, crowd, label, me };
 });
 

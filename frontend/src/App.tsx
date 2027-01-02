@@ -79,7 +79,6 @@ export default function App() {
                 myMood={picked.mood}
                 onChangeMood={(mood) => pick({ mood })}
                 myPlaceId={picked.placeId}
-                onSelectPlace={(placeId) => pick({ placeId })}
                 time={time}
                 isOffCampus={isOffCampus}
               />

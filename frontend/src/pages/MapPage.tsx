@@ -24,7 +24,6 @@ type Props = {
   myMood: Mood | null;
   onChangeMood: (mood: Mood | null) => void;
   myPlaceId: string | null;
-  onSelectPlace: (placeId: string) => void;
   time: TimeOfDay;
   isOffCampus: boolean;
 };
@@ -37,7 +36,6 @@ export default function MapPage({
   myMood,
   onChangeMood,
   myPlaceId,
-  onSelectPlace,
   time,
   isOffCampus,
 }: Props) {
@@ -53,7 +51,7 @@ export default function MapPage({
   // 위치가 잡히면 상태를 안 골라도 기본 캐릭터로 나타나요. 위치를 모를 때만 안내해요
   const hint =
     !isOffCampus && !myPlaceId
-      ? "지도에서 지금 있는 건물을 눌러 주세요."
+      ? "위치가 잡히면 지도에 나타나요. 계속 안 나타나면 브라우저에서 위치를 허용했는지 확인해 주세요."
       : null;
 
   return (
@@ -64,7 +62,6 @@ export default function MapPage({
         myStatus={myStatus}
         myMood={myMood}
         myPlaceId={isOffCampus ? null : myPlaceId}
-        onSelectPlace={onSelectPlace}
         time={time}
         filter={activeFilter}
       />

@@ -27,7 +27,7 @@ export function useMyLocation(isLoggedIn: boolean): MyLocation | null {
           accuracy: coords.accuracy,
         })
       },
-      () => setLocation(null), // 허락하지 않으면 건물을 직접 골라요
+      () => setLocation(null), // 허락하지 않으면 어디 있는지 알 수 없어요
       { enableHighAccuracy: true, maximumAge: 10_000 },
     )
     return () => navigator.geolocation.clearWatch(id)

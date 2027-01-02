@@ -10,9 +10,6 @@ type Picked = { placeId: string | null; status: Status; mood: Mood | null }
 
 const nothing: Picked = { placeId: null, status: 'idle', mood: null }
 
-// 마지막으로 가까이 있던 건물. 새로고침해도 잊지 않게 이 탭에 적어 둬요
-const LAST_NEAR_PLACE = 'camp-last-near-place'
-
 // 서버에서 지도를 받아 오고, 내가 고른 것과 내 위치를 서버에 저장해요
 export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
   const [others, setOthers] = useState<PersonOnMap[]>([])
@@ -76,13 +73,10 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
     saveCount.current += 1
     savingCount.current += 1
     saveMyStatus({ placeId, status, mood })
-      .then(() => {
-        setError('')
-        if (nearPlaceId) sessionStorage.setItem(LAST_NEAR_PLACE, nearPlaceId)
-      })
+      .then(() => setError(''))
       .catch(() => {
         // 서버가 아직 idle을 모르면 저장이 안 돼요. 위치만 잡힌 나는 내 화면에라도 그대로 보여요
-        if (status === 'idle' && before.status === 'idle') return
+        if (status === 'idle') return
         setPicked(before) // 저장이 안 됐으면 누르기 전으로 되돌려요
         setError('저장하지 못했어요. 다시 눌러 주세요.')
       })
@@ -93,7 +87,9 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
 
   // 바뀐 것만 받아서 화면에 먼저 보여 주고 서버에 저장해요
   function pick(change: Partial<Picked>) {
-    const next = { ...picked, ...change }
+    // 건물은 늘 내 위치에서 가장 가까운 곳이에요. 위치를 모르면 마지막 건물 그대로예요
+    const placeId = nearPlaceId ?? picked.placeId
+    const next = { ...picked, placeId, ...change }
     setPicked(next)
     if (!isOffCampus) save(next, picked)
   }
@@ -102,11 +98,9 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
   const nowNearPlaceId = location && findNearestPlace(location, nearPlaceId)
   if (nowNearPlaceId !== nearPlaceId) setNearPlaceId(nowNearPlaceId)
 
-  // 다른 건물 근처로 갔을 때만 옮겨요. 그래서 직접 고른 건물은 새로고침해도 움직이기 전까지 그대로예요
+  // 다른 건물 근처로 가면 나도 옮겨요
   const moveTo = useEffectEvent((placeId: string) => {
-    const hasMoved = sessionStorage.getItem(LAST_NEAR_PLACE) !== placeId
-    if (placeId === picked.placeId) sessionStorage.setItem(LAST_NEAR_PLACE, placeId)
-    else if (hasMoved || !picked.placeId) pick({ placeId })
+    if (placeId !== picked.placeId) pick({ placeId })
   })
   useEffect(() => {
     // 위치는 React 밖에서 오는 값이라 여기서 화면을 바꿔도 괜찮아요
