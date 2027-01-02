@@ -1,4 +1,4 @@
-import type { PublicProfile } from "../people/profile";
+import type { Me, PublicProfile } from "../people/profile";
 
 // 내가 만든 사람인지, 참여한 사람인지, 아직 참여하지 않았는지
 export type MyRole = "host" | "member" | null;
@@ -24,3 +24,9 @@ export type MeetingDetail = Meeting & {
   content: string;
   members: Member[]; // 먼저 온 사람부터. 만든 사람이 첫 번째예요
 };
+
+// 로그아웃하면 내가 만들거나 참여한 모임도 남의 모임처럼 보여요.
+// 지금은 서버가 로그아웃을 몰라서 화면에서 가려요. 로그인을 서버에 연결하면 지울 거예요
+export function seenBy<T extends Meeting>(me: Me | null, meeting: T): T {
+  return me ? meeting : { ...meeting, myRole: null };
+}
