@@ -3,7 +3,14 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { logIn, logInWithGoogle } from "../features/auth/authApi";
 import GoogleLogo from "../features/auth/GoogleLogo";
 import PasswordInput from "../features/auth/PasswordInput";
+import {
+  dimmedStatuses,
+  glowingStatuses,
+  type Status,
+} from "../features/map/mockData";
 import type { Me } from "../features/people/profile";
+import { getMyImage } from "../features/status/characterImage";
+import { statusLabels } from "../features/status/statusList";
 import "./MeetingCreatePage.css"; // 입력 칸 모양(form-box)을 같이 써요
 import "./LoginPage.css";
 
@@ -12,15 +19,17 @@ type Props = {
   isNight: boolean;
 };
 
-// 잔디 위의 사람들. x는 화면 가운데에서, y는 화면 아래에서 떨어진 거리
-const crowd = [
-  { image: "sleep-1", text: "자는중", x: -592, y: 200 },
-  { image: "eat-1", text: "식사중", x: -398, y: 176 },
-  { image: "study-2", text: "몰입중", x: -200, y: 196 },
-  { image: "rest-1", text: "휴식중", x: 0, y: 162 },
-  { image: "study-4", text: "몰입중", x: 198, y: 196 },
-  { image: "off-1", text: "Day off", x: 398, y: 174 },
-  { image: "eat-1", text: "식사중", x: 592, y: 200 },
+// 잔디 위의 사람들. 왼쪽부터 차례로 서고, 높낮이는 LoginPage.css에서 정해요
+const crowd: Status[] = [
+  "sleep",
+  "exercise",
+  "eat",
+  "game",
+  "study",
+  "social",
+  "rest",
+  "clean",
+  "off",
 ];
 
 const CONNECTION_ERROR = "연결하지 못했어요. 잠시 뒤에 다시 해 주세요.";
@@ -112,25 +121,23 @@ export default function LoginPage({ onLogIn, isNight }: Props) {
       </form>
 
       <div className="login-crowd" aria-hidden="true">
-        {crowd.map(({ image, text, x, y }) => {
-          const isGlowing = isNight && image.startsWith("study");
-          const isAsleep = isNight && image.startsWith("sleep");
-
-          return (
-            <div
-              key={x}
-              className={isGlowing ? "glowing" : ""}
-              style={{ left: `calc(50% + ${x}px)`, top: `calc(100% - ${y}px)` }}
-            >
-              <span>{text}</span>
-              <img
-                src={`/assets/characters/${image}.svg`}
-                alt=""
-                style={{ opacity: isAsleep ? 0.6 : 1 }}
-              />
-            </div>
-          );
-        })}
+        {crowd.map((status) => (
+          <div
+            key={status}
+            className={
+              isNight && glowingStatuses.includes(status) ? "glowing" : ""
+            }
+          >
+            <span>{statusLabels[status]}</span>
+            <img
+              src={`/assets/characters/${getMyImage(status)}.svg`}
+              alt=""
+              style={{
+                opacity: isNight && dimmedStatuses.includes(status) ? 0.6 : 1,
+              }}
+            />
+          </div>
+        ))}
       </div>
     </main>
   );
