@@ -15,6 +15,7 @@ import { isSurelyOutside } from "./features/location/campusArea";
 import { useMyLocation } from "./features/location/useMyLocation";
 import { useCampMap } from "./features/map/useCampMap";
 import { useTimeOfDay } from "./features/map/useTimeOfDay";
+import MyMeetingResults from "./features/meeting/MyMeetingResults";
 import type { Me } from "./features/people/profile";
 import LoginPage from "./pages/LoginPage";
 import MapPage from "./pages/MapPage";
@@ -85,6 +86,8 @@ function CampApp({ me, onChangeMe }: Props) {
 
   return (
     <BrowserRouter>
+      {/* 어느 화면에 있어도 떠요 */}
+      {me && <MyMeetingResults myStatus={myStatus} />}
       <Routes>
         {/* 위쪽 메뉴가 있는 화면. Outlet 자리에 아래 화면 하나가 들어가요 */}
         <Route

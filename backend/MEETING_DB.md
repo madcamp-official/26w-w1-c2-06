@@ -29,12 +29,14 @@ erDiagram
         int minPeople "최소 인원"
         int maxPeople "최대 인원"
         datetime createdAt "올린 시각"
+        datetime deletedAt "삭제한 시각"
     }
     MeetingMember {
         int id PK "참여 번호"
         int meetingId FK "어느 모임에"
         int userId FK "누가"
         datetime joinedAt "참여한 시각"
+        datetime resultClosedAt "결과 창을 닫은 시각"
     }
 ```
 
@@ -54,6 +56,7 @@ User는 모임과 관계있는 칸만 그렸습니다. 전체는 [DB.md](DB.md)�
 | minPeople | INT | 최소 인원 (방장 포함) |
 | maxPeople | INT | 최대 인원 (방장 포함) |
 | createdAt | DATETIME | 올린 시각 |
+| deletedAt | DATETIME | 방장이 삭제한 시각. 삭제하지 않았으면 NULL |
 
 글자 수는 모임 만들기 화면의 제한과 같습니다.
 
@@ -67,6 +70,7 @@ User는 모임과 관계있는 칸만 그렸습니다. 전체는 [DB.md](DB.md)�
 | meetingId | INT | 어느 모임인지. Meeting의 id (FK) |
 | userId | INT | 누구인지. User의 id (FK) |
 | joinedAt | DATETIME | 참여한 시각. 먼저 온 사람부터 자리에 앉힘 |
+| resultClosedAt | DATETIME | 확정, 무산, 삭제 결과 창의 X를 누른 시각. 아직 안 눌렀으면 NULL |
 
 - 방장도 모임을 만들 때 첫 번째 참여자로 넣습니다. 그래서 이 표의 줄 수가 곧 모인 인원입니다.
 - meetingId와 userId가 둘 다 같은 줄은 두 개 생길 수 없습니다(UNIQUE). 참여 버튼을 빠르게 두 번 눌러도 한 번만 참여됩니다.
@@ -114,7 +118,7 @@ MeetingMember
 | 지우는 것 | 어떻게 되는지 |
 |---|---|
 | 참여 취소 | MeetingMember에서 내 줄만 지움 |
-| 방장이 모집 중인 모임을 삭제 | Meeting 줄을 지우면 그 모임의 참여자 줄도 함께 지워짐. 지난 모임에도 남지 않음 |
+| 방장이 모집 중인 모임을 삭제 | 줄을 지우지 않고 deletedAt에 시각을 적음. 참여자에게 알리려고 남겨 두는 것이고, 목록과 지난 모임, 모임 보기에는 나오지 않음 |
 | 모임을 만들었거나 참여한 회원을 삭제 | DB가 막음. 지워지면 지난 모임의 인원이 줄어 확정이 무산으로 바뀔 수 있기 때문 |
 
 ## 서버 코드에서 지킬 것

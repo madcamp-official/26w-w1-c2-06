@@ -1,6 +1,7 @@
 import type {
   Meeting,
   MeetingDetail,
+  MeetingResultData,
   Member,
 } from "../features/meeting/meeting";
 import type { Team } from "../features/people/profile";
@@ -100,4 +101,19 @@ export async function deleteMeeting(id: number) {
     const open = meetings.open.filter((meeting) => meeting.id !== id);
     setSaved("meetings", { ...meetings, open });
   }
+}
+
+// 확정, 무산, 삭제됐는데 내가 아직 닫지 않은 모임 결과. 먼저 정해진 것부터 와요
+export async function getMyResults(): Promise<MeetingResultData[]> {
+  const results: (ServerDetail & Pick<MeetingResultData, "status">)[] =
+    await request("GET", "/api/me/meeting-results");
+  return results.map((result) => ({
+    ...toDetail(result),
+    status: result.status,
+  }));
+}
+
+// 결과 창의 X를 눌렀을 때. 서버가 기억해서 다른 컴퓨터에서도 다시 뜨지 않아요
+export async function closeMyResult(meetingId: number) {
+  await request("DELETE", `/api/me/meeting-results/${meetingId}`);
 }

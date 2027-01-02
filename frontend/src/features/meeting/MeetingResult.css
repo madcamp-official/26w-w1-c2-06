@@ -1,0 +1,190 @@
+.result-dialog {
+  box-sizing: border-box;
+  width: min(520px, 100% - 32px);
+  max-height: calc(100% - 32px);
+  padding: 0 0 14px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.result-dialog::backdrop {
+  background: #2b2a2680;
+}
+
+.result-card {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 28px;
+  background: var(--panel);
+}
+
+/* 뒤에 결과가 더 있으면 아래로 한 장 비쳐요 */
+.result-behind {
+  position: absolute;
+  inset: 40px 18px 2px;
+  border: 1.5px solid var(--line);
+  border-radius: 28px;
+  background: var(--button);
+}
+
+.result-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.result-close:hover {
+  background: var(--button-hover);
+}
+
+.result-close img {
+  width: 22px;
+  height: 22px;
+}
+
+/* 모임 보기 화면과 같은 언덕 */
+.result-scene {
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 72px 24px 14px;
+  border-bottom: 1.5px solid var(--line);
+  background: url("/assets/moim/detail-scene.webp") center bottom / cover
+    no-repeat;
+}
+
+:root[data-theme="night"] .result-scene {
+  background-image: url("/assets/moim/detail-scene-night.webp");
+}
+
+.result-scene ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-scene li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.result-scene li img {
+  width: 100%;
+  max-width: 100px;
+}
+
+.result-scene li span {
+  margin-top: 3px;
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: #ffffffed;
+  color: #2b2a26;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 21px;
+}
+
+/* 지도에서처럼 내 이름표만 노란색 */
+.result-scene li span.mine {
+  background: #ffe27a;
+  box-shadow: inset 0 0 0 1.5px #2b2a26;
+}
+
+.result-dialog.canceled li img {
+  filter: grayscale(1);
+}
+
+:root[data-theme="night"] .result-scene li img[src*="seat-"] {
+  filter: brightness(2);
+}
+
+.result-text {
+  padding: 24px 28px 28px;
+  text-align: center;
+}
+
+.result-text h2 {
+  margin: 0;
+  outline: none;
+  color: var(--good-text);
+  font: 700 38px/46px var(--title-font);
+  word-spacing: -4px;
+}
+
+.canceled .result-text h2 {
+  color: var(--bad);
+}
+
+.result-reason {
+  margin: 4px 0 20px;
+  font-size: 16.5px;
+  line-height: 25px;
+}
+
+.result-meeting {
+  display: grid;
+  gap: 5px;
+  padding: 16px 20px 18px;
+  border-radius: 18px;
+  background: var(--button);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.result-meeting small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.result-meeting strong {
+  margin-bottom: 4px;
+  font-size: 18.5px;
+  line-height: 26px;
+}
+
+.result-meeting p {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.result-meeting p img {
+  width: 20px;
+  height: 20px;
+}
+
+/* 무산되거나 삭제되면 시간과 장소는 이제 필요 없으니 흐리게 */
+.canceled .result-meeting p {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.result-next,
+.result-rest {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 22px;
+}

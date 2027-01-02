@@ -33,7 +33,9 @@ async function call<T = Shown>(
   body?: unknown,
 ) {
   const { port } = server.address() as AddressInfo
-  const res = await fetch(`http://localhost:${port}/api/meetings${path}`, {
+  // /api로 시작하지 않으면 /api/meetings 뒤에 붙여요
+  const url = path.startsWith('/api') ? path : `/api/meetings${path}`
+  const res = await fetch(`http://localhost:${port}${url}`, {
     method,
     headers: {
       'content-type': 'application/json',
@@ -305,7 +307,7 @@ test('로그인하지 않았거나 없는 모임이면 참여와 취소를 거�
 
 const remove = (user: number | null, id: number) => call(user, 'DELETE', `/${id}`)
 
-test('방장이 삭제하면 모임과 참여자가 모두 사라진다', async () => {
+test('방장이 삭제하면 어느 화면에서도 모임이 보이지 않는다', async () => {
   const other = await addMeeting('다른 모임', 60, 90, [1])
   const id = await addMeeting('모임', 60, 90, [0, 1])
   assert.equal((await remove(0, id)).code, 200)
@@ -313,7 +315,15 @@ test('방장이 삭제하면 모임과 참여자가 모두 사라진다', async 
   assert.equal((await remove(0, id)).code, 404)
   // 다른 모임은 그대로예요
   assert.equal((await call(0, 'GET', `/${other}`)).data.participantCount, 1)
-  assert.equal(await prisma.meetingMember.count(), 1)
+  const ids = async (path: string) =>
+    (await call<Shown[]>(1, 'GET', path)).data.map((meeting) => meeting.id)
+  assert.deepEqual(await ids(''), [other])
+
+  // 시간이 지나도 지난 모임에 나오지 않아요
+  const past = { confirmAt: new Date(Date.now() - 2 * MINUTE), startAt: new Date(Date.now() - MINUTE) }
+  await prisma.meeting.update({ where: { id }, data: past })
+  assert.deepEqual(await ids('/past'), [])
+  assert.equal((await call(1, 'GET', `/${id}`)).code, 404)
 })
 
 test('방장이 아니면 삭제할 수 없다', async () => {
@@ -321,20 +331,93 @@ test('방장이 아니면 삭제할 수 없다', async () => {
   assert.equal((await remove(1, id)).code, 403)
   assert.equal((await remove(2, id)).code, 403)
   assert.equal((await remove(null, id)).code, 401)
-  assert.equal(await prisma.meeting.count(), 1)
+  assert.equal((await call(0, 'GET', `/${id}`)).code, 200)
 })
 
 test('확정 시간이 지나면 방장도 삭제할 수 없다', async () => {
   const id = await addMeeting('확정', -1, 30, [0, 1])
   assert.equal((await remove(0, id)).code, 409)
-  assert.equal(await prisma.meeting.count(), 1)
+  assert.equal((await call(0, 'GET', `/${id}`)).code, 200)
 })
 
-test('삭제와 참여를 동시에 눌러도 참여자 줄이 남지 않는다', async () => {
+test('삭제와 참여를 동시에 눌러도 삭제된 모임에 들어가지 않는다', async () => {
   const id = await addMeeting('모임', 60, 90, [0])
   const [removed, joined] = await Promise.all([remove(0, id), join(1, id)])
   assert.equal(removed.code, 200)
   // 참여가 먼저면 200, 삭제가 먼저면 404. 참여 직후에 지워져도 404예요
   assert.ok([200, 404].includes(joined.code))
-  assert.equal(await prisma.meetingMember.count(), 0)
+  assert.equal((await join(2, id)).code, 404)
+  assert.equal((await leave(1, id)).code, 404)
+})
+
+const RESULTS = '/api/me/meeting-results'
+
+test('확정 시간이 지나면 방장과 참여자에게만 결과를 보낸다', async () => {
+  await addMeeting('모집 중', 60, 90, [0, 1])
+  await addMeeting('확정', -5, 10, [0, 1])
+  await addMeeting('무산', -10, 10, [0])
+  const titles = async (user: number) =>
+    (await call<Shown[]>(user, 'GET', RESULTS)).data.map((m) => [m.title, m.status, m.myRole])
+
+  assert.deepEqual(await titles(0), [
+    ['무산', 'canceled', 'host'],
+    ['확정', 'confirmed', 'host'],
+  ])
+  assert.deepEqual(await titles(1), [['확정', 'confirmed', 'member']])
+  assert.deepEqual(await titles(2), [])
+  assert.equal((await call(null, 'GET', RESULTS)).code, 401)
+})
+
+test('결과에서 실명은 확정된 모임에만 있다', async () => {
+  await addMeeting('확정', -5, 10, [0, 1])
+  await addMeeting('무산', -10, 10, [0])
+  const [canceled, confirmed] = (await call<Shown[]>(0, 'GET', RESULTS)).data
+  assert.deepEqual(canceled.members.map(({ name }) => name), [null])
+  assert.deepEqual(confirmed.members.map(({ name }) => name), ['비밀이름가', '비밀이름나'])
+})
+
+test('결과를 닫으면 나에게만 다시 오지 않는다', async () => {
+  const id = await addMeeting('확정', -5, 10, [0, 1])
+  assert.equal((await call(0, 'DELETE', `${RESULTS}/${id}`)).code, 200)
+  assert.equal((await call(0, 'DELETE', `${RESULTS}/${id}`)).code, 200) // 두 번 눌러도 괜찮아요
+  assert.equal((await call<Shown[]>(0, 'GET', RESULTS)).data.length, 0)
+  assert.equal((await call<Shown[]>(1, 'GET', RESULTS)).data.length, 1)
+})
+
+test('확정 시간 전에는 결과를 미리 닫을 수 없다', async () => {
+  const id = await addMeeting('모집 중', 60, 90, [0])
+  await call(0, 'DELETE', `${RESULTS}/${id}`)
+  const member = await prisma.meetingMember.findFirstOrThrow({ where: { meetingId: id } })
+  assert.equal(member.resultClosedAt, null)
+})
+
+test('방장이 삭제하면 참여자에게만 알리고, 실명은 보내지 않는다', async () => {
+  const id = await addMeeting('삭제', 60, 90, [0, 1])
+  await remove(0, id)
+  assert.deepEqual((await call<Shown[]>(0, 'GET', RESULTS)).data, [])
+  assert.deepEqual((await call<Shown[]>(2, 'GET', RESULTS)).data, [])
+
+  const check = async () => {
+    const { text, data } = await call<Shown[]>(1, 'GET', RESULTS)
+    assert.deepEqual(data.map((m) => [m.title, m.status, m.myRole]), [['삭제', 'deleted', 'member']])
+    assert.doesNotMatch(text, /비밀이름|deletedAt|hostId/)
+  }
+  await check()
+  // 확인하기 전에 확정 시간이 지나도 확정이 아니라 삭제예요
+  await prisma.meeting.update({ where: { id }, data: { confirmAt: new Date(Date.now() - MINUTE) } })
+  await check()
+})
+
+test('삭제 알림도 닫으면 다시 오지 않는다', async () => {
+  const id = await addMeeting('삭제', 60, 90, [0, 1])
+  await remove(0, id)
+  assert.equal((await call(1, 'DELETE', `${RESULTS}/${id}`)).code, 200)
+  assert.deepEqual((await call<Shown[]>(1, 'GET', RESULTS)).data, [])
+})
+
+test('참여를 취소한 사람에게는 삭제를 알리지 않는다', async () => {
+  const id = await addMeeting('삭제', 60, 90, [0, 1])
+  await leave(1, id)
+  await remove(0, id)
+  assert.deepEqual((await call<Shown[]>(1, 'GET', RESULTS)).data, [])
 })
