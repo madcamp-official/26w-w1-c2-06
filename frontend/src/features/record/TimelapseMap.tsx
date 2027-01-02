@@ -3,7 +3,7 @@ import Glow, { GlowGradient } from "../map/Glow";
 import PlaceLabel from "../map/PlaceLabel";
 import layout from "../map/map-layout.json";
 import { overviewPlaces } from "../map/mapPlaces";
-import { glowingStatuses, type Status } from "../map/mockData";
+import { dimmedStatuses, glowingStatuses, type Status } from "../map/mockData";
 import { getImage } from "../status/characterImage";
 import type { Hour } from "./recordHours";
 import { clamp, DAY_SKY, ease, getNight, NIGHT_SKY } from "./sky";
@@ -147,7 +147,7 @@ export default function TimelapseMap({ time, now, next }: Props) {
           width={size.width}
           height={size.height}
           preserveAspectRatio="xMidYMax meet"
-          opacity={status === "off" || status === "idle" ? 1 - 0.45 * night : 1}
+          opacity={dimmedStatuses.includes(status!) ? 1 - 0.45 * night : 1}
         />
       ))}
 

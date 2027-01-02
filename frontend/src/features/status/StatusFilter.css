@@ -11,12 +11,21 @@
   font-size: 17px;
 }
 
+/* 상태가 10줄이 되면 화면을 넘어가서 두 줄로 나눠요 */
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 6px;
+  margin: 0 -8px;
+}
+
 .filter-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  padding: 2px 14px 2px 10px;
+  padding: 2px 10px 2px 8px;
+  white-space: nowrap;
   border: none;
   border-radius: 14px;
   background: transparent;

@@ -159,7 +159,7 @@
   transform: translateX(-50%);
 }
 
-/* 밤에 공부하는 사람의 발밑 빛 */
+/* 밤에 몰입하는 사람의 발밑 빛 */
 .login-crowd .glowing::before {
   position: absolute;
   right: -38px;
