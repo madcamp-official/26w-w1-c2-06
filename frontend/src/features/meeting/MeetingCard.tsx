@@ -3,7 +3,7 @@ import type { Status } from "../map/mockData";
 import MeetingSeats from "./MeetingSeats";
 import { getMeetingStatus } from "./meetingStatus";
 import { formatDay, formatTime } from "./meetingTime";
-import type { Meeting } from "./meeting";
+import type { Meeting } from "./mockMeetings";
 import "./MeetingCard.css";
 
 type Props = {
