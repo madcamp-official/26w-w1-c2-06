@@ -25,7 +25,7 @@ export function getNight(time: number) {
   if (time < 12) {
     return 1 - 0.5 * change(time, 4.3, 5.1) - 0.5 * change(time, 5.9, 6.7);
   }
-  return 0.5 * change(time, 17.3, 18.1) + 0.5 * change(time, 18.9, 19.7);
+  return 0.5 * change(time, 16.3, 17.1) + 0.5 * change(time, 18.9, 19.7);
 }
 
 // 글자 판은 중간 색이면 읽기 어려워서 짧게 바꿔요. 노을일 때는 낮 색이에요
