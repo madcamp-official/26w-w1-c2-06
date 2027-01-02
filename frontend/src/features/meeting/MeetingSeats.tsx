@@ -1,5 +1,5 @@
 import type { Status } from "../map/mockData";
-import type { Meeting } from "./meeting";
+import type { Meeting } from "./mockMeetings";
 import { getSeatImages } from "./seatImages";
 
 const MAX_SEATS = 6; // 카드 한 줄에 들어가는 자리 수
