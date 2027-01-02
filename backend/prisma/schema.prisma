@@ -18,6 +18,10 @@ model User {
   classNo      Int // 분반 1, 2, 3
   createdAt    DateTime    @default(now())
   logs         StatusLog[]
+
+  // 모임 표와 이어 주는 줄이에요. User 표에 칸이 생기지는 않아요.
+  hostedMeetings Meeting[]
+  joinedMeetings MeetingMember[]
 }
 
 // 누가 언제부터 언제까지 어디서 무엇을 했는지. 한 줄이 한 구간이에요.
@@ -35,4 +39,36 @@ model StatusLog {
 
   @@index([userId, endedAt])
   @@index([endedAt])
+}
+
+// 모임 하나. 한 줄이 모임 만들기 화면에서 올린 글 하나예요.
+// 모집 중, 확정, 무산은 적어 두지 않고 confirmAt과 모인 사람 수로 그때그때 계산해요.
+model Meeting {
+  id        Int             @id @default(autoincrement())
+  hostId    Int // 방장. 방장도 MeetingMember에 첫 번째 사람으로 들어가요
+  host      User            @relation(fields: [hostId], references: [id], onDelete: Restrict)
+  title     String          @db.VarChar(20)
+  content   String          @db.VarChar(500)
+  location  String          @db.VarChar(50) // 직접 쓴 글. 지도의 placeId와는 달라요
+  startAt   DateTime // 모임 시간
+  confirmAt DateTime // 확정 시간. startAt보다 최소 10분 전
+  minPeople Int // 방장을 포함한 수
+  maxPeople Int
+  createdAt DateTime        @default(now())
+  members   MeetingMember[]
+
+  @@index([startAt])
+}
+
+// 누가 어느 모임에 참여했는지. 참여하면 한 줄이 생기고, 취소하면 그 줄을 지워요.
+model MeetingMember {
+  id        Int      @id @default(autoincrement())
+  meetingId Int
+  meeting   Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  joinedAt  DateTime @default(now())
+
+  @@unique([meetingId, userId]) // 같은 모임에 두 번 참여할 수 없어요
+  @@index([userId])
 }
