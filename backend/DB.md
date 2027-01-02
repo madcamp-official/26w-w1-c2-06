@@ -5,6 +5,7 @@
 ```mermaid
 erDiagram
     User ||--o{ StatusLog : "한 사람이 기록을 여러 개 가짐"
+    User ||--o{ Session : "한 사람이 여러 기기에서 로그인함"
     User {
         int id PK "사용자 번호"
         varchar loginId UK "로그인 아이디"
@@ -14,6 +15,10 @@ erDiagram
         varchar name "이름"
         int classNo "분반 1, 2, 3"
         datetime createdAt "가입 시각"
+    }
+    Session {
+        char id PK "알아볼 수 없게 바꾼 쿠키 번호"
+        int userId FK "누구의 로그인인지"
     }
     StatusLog {
         int id PK "기록 번호"
@@ -36,8 +41,17 @@ erDiagram
 | googleId | VARCHAR | 구글로 가입한 사람만 있음 |
 | nickname | VARCHAR | 지도에서 모두에게 보이는 이름. 겹칠 수 없음 |
 | name | VARCHAR | 이름. 지도에는 보내지 않음 |
-| classNo | INT | 분반 (1, 2, 3) |
+| classNo | INT | 분반 (1, 2, 3). 같은 분반에 같은 이름은 한 명만 가입할 수 있음 |
 | createdAt | DATETIME | 가입 시각 |
+
+## Session: 로그인한 기기
+
+한 줄이 로그인한 브라우저 하나입니다. 로그아웃하면 그 줄을 지웁니다.
+
+| 칸 | 자료형 | 설명 |
+|---|---|---|
+| id | CHAR(64) | 쿠키 번호를 알아볼 수 없게 바꾼 글자 (PK) |
+| userId | INT | 누구의 로그인인지. User의 id (FK) |
 
 ## StatusLog: 상태 기록
 

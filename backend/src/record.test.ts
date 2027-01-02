@@ -46,7 +46,7 @@ before(async () => {
   await prisma.meeting.deleteMany();
   await prisma.user.deleteMany();
   for (const nickname of ["가", "나"]) {
-    const data = { name: "비밀이름", nickname, classNo: 1 };
+    const data = { name: `비밀이름${nickname}`, nickname, classNo: 1 };
     ids.push((await prisma.user.create({ data })).id);
   }
 });
