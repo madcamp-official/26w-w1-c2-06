@@ -30,6 +30,10 @@ export default function TopNav({ me, myStatus, onLogOut }: Props) {
           <img className="icon" src="/assets/icons/tab-moim.svg" alt="" />
           모임
         </NavLink>
+        <NavLink to="/records">
+          <img className="icon" src="/assets/icons/tab-record.svg" alt="" />
+          기록
+        </NavLink>
       </nav>
 
       {me ? (

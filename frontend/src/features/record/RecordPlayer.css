@@ -1,0 +1,134 @@
+.record-player {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  box-sizing: border-box;
+  height: 100px;
+  padding: 0 30px 0 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  background: var(--panel);
+}
+
+.record-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 1.5px solid #2b2a26;
+  border-radius: 50%;
+  background: #ffe27a;
+  color: #2b2a26;
+  cursor: pointer;
+}
+
+.record-play:hover:enabled {
+  background: #ffd84f;
+}
+
+.record-play:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.record-line {
+  position: relative;
+  flex: 1;
+  height: 66px;
+}
+
+/* 하루의 하늘색. 5~6시와 18~19시가 노을이에요 */
+.record-track {
+  position: absolute;
+  inset: 11px 0 auto;
+  box-sizing: border-box;
+  height: 24px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    #26306a 0 18.3%,
+    #a58fd8 20.8%,
+    #f5a3ab 22.8%,
+    #ffbd84 24.8%,
+    #bfe3f7 27.8% 72%,
+    #ffbd84 75%,
+    #f5a3ab 77%,
+    #a58fd8 79%,
+    #26306a 81.5%
+  );
+}
+
+/* 한 시간마다 얇은 칸막이 */
+.record-track::before {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / 24 - 1px),
+    #ffffff70 calc(100% / 24 - 1px) calc(100% / 24)
+  );
+  content: "";
+}
+
+.record-line input {
+  position: absolute;
+  top: 0;
+  left: -23px;
+  width: calc(100% + 46px);
+  height: 46px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.record-thumb {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  padding: 5px;
+  border: 1.5px solid #2b2a26;
+  border-radius: 50%;
+  background: #ffffff;
+  pointer-events: none;
+}
+
+.record-line input:focus-visible + .record-thumb {
+  outline: 3px solid #4b8fe0;
+  outline-offset: 2px;
+}
+
+.record-line span {
+  position: absolute;
+  bottom: -3px;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+  .record-player {
+    gap: 28px;
+    padding: 0 26px 0 12px;
+  }
+
+  .record-play {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* 아주 좁으면 시각을 6시간마다만 보여요 */
+@media (max-width: 600px) {
+  .record-line span:nth-of-type(even) {
+    display: none;
+  }
+}

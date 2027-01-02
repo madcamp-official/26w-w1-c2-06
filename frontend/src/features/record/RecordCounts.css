@@ -1,0 +1,35 @@
+.record-count {
+  display: grid;
+  grid-template-columns: 32px 58px 1fr 42px;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.record-count img {
+  width: 32px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.record-count i {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--button);
+}
+
+.record-count b {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--bar);
+}
+
+.record-count strong {
+  color: var(--count);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

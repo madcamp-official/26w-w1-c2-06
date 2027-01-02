@@ -13,7 +13,8 @@ function pickStart() {
 }
 const start = pickStart();
 
-function getImage(status: Status, number: number) {
+// number로 노트북 색을 골라요. 기록 탭처럼 누구인지 모를 때는 이것을 바로 써요
+export function getImage(status: Status, number: number) {
   if (status !== "study") return `${status}-1`;
   return laptops[(start + number) % laptops.length];
 }

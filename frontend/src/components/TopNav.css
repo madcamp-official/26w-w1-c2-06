@@ -118,3 +118,27 @@
     display: none;
   }
 }
+
+/* 휴대폰에서는 메뉴 세 개가 들어가게 제목을 숨겨요 */
+@media (max-width: 560px) {
+  .top-nav-logo {
+    display: none;
+  }
+
+  .top-nav-menu {
+    gap: 0;
+  }
+
+  .top-nav-menu a {
+    gap: 6px;
+    font-size: 16px;
+  }
+
+  .top-nav-me {
+    gap: 4px;
+  }
+
+  .top-nav-me button {
+    margin-left: 0;
+  }
+}
