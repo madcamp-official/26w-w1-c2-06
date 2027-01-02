@@ -6,7 +6,7 @@ export default function GuestCard() {
   return (
     <section className="guest-card">
       <div>
-        <img src="/assets/characters/study-1.svg" alt="" />
+        <img src="/assets/characters/study-2.svg" alt="" />
         <img src="/assets/characters/eat-1.svg" alt="" />
         <img src="/assets/characters/sleep-1.svg" alt="" />
       </div>

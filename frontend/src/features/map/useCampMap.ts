@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { getMap, saveMyStatus, watchMap } from '../../api/map'
+import { getMap, saveMyStatus, watchMap, type MyChoice } from '../../api/map'
 import type { MyLocation } from '../location/campusArea'
 import { findNearestPlace } from '../location/nearestPlace'
 import type { Mood } from '../mood/moodList'
@@ -38,12 +38,14 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
     }
   }, [])
 
-  // 오래 그대로여서 서버에서 내 상태가 끝났으면 화면의 나도 기본 캐릭터로 바꿔요
-  const expire = useEffectEvent(() => {
-    // 건물을 몰라서 아직 저장하지 못한 것은 끝난 게 아니에요
+  // 화면의 나를 서버에 저장된 나와 맞춰요. 시간이 지났으면 기본 캐릭터가 되고,
+  // 다른 탭에서 상태를 바꿨으면 이 탭도 바뀌어요. 안 맞추면 이 탭이 옛 상태를 다시 저장해 버려요
+  const syncMe = useEffectEvent((saved: MyChoice | null) => {
+    // 건물을 몰라서 아직 저장하지 못한 것은 그대로 둬요
     const isSaved = isLoaded && !isOffCampus && picked.placeId
-    if (isSaved && picked.status !== 'idle')
-      setPicked({ ...picked, status: 'idle', mood: null })
+    if (!isSaved) return
+    if (!saved) setPicked({ ...picked, status: 'idle', mood: null })
+    else if (saved.placeId) setPicked(saved)
   })
 
   // 다른 사람이 바꾸면 새로고침하지 않아도 지도가 바뀌어요
@@ -57,8 +59,7 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
             // 받는 사이에 내가 새로 고른 것이 있으면 옛 답이라 쓰지 않아요
             const isFresh =
               savingCount.current === 0 && saveCount.current === countBefore
-            const isOver = !map.me || map.me.status === 'idle'
-            if (isFresh && isOver) expire()
+            if (isFresh) syncMe(map.me)
           })
           .catch(() => {}) // 다음 알림에 다시 받아요
       }),
@@ -111,12 +112,13 @@ export function useCampMap(location: MyLocation | null, isOffCampus: boolean) {
   // 캠퍼스를 벗어나면 서버에도 Day off로 알리고, 돌아오면 골랐던 상태를 다시 알려요
   const comeBack = useEffectEvent(() => save(picked, picked))
   useEffect(() => {
-    if (!isOffCampus) return
+    // 서버에 있던 내 상태를 먼저 받아야 돌아왔을 때 되살릴 수 있어요
+    if (!isLoaded || !isOffCampus) return
     saveMyStatus({ placeId: null, status: 'off', mood: null }).catch(() =>
       setError('저장하지 못했어요.'),
     )
     return () => comeBack()
-  }, [isOffCampus])
+  }, [isLoaded, isOffCampus])
 
   return { others, picked, pick, clearPicked: () => setPicked(nothing), error }
 }

@@ -1,5 +1,6 @@
 import type { Mood } from "../mood/moodList";
 import type { Me } from "../people/profile";
+import { getPersonImage } from "../status/characterImage";
 import BuildingName from "./BuildingName";
 import type { LatLng } from "../location/campusArea";
 import CharacterGroup, { type PlacedPerson } from "./CharacterGroup";
@@ -36,16 +37,6 @@ type Props = {
   myLocation: LatLng | null; // 방금 잡힌 내 위치. 모르면 건물 가운데에 서요
   time: TimeOfDay;
   filter: Filter;
-};
-
-// 상태마다 준비된 그림의 수
-const variants: Record<Status, number> = {
-  study: 6,
-  sleep: 3,
-  eat: 6,
-  rest: 3,
-  off: 3,
-  idle: 1,
 };
 
 // 전체 지도에서 캐릭터 한 명의 크기
@@ -91,9 +82,9 @@ export default function CampusMap({
 
   // 사람마다 실제 위치에 세우고, 겹치는 사람만 조금씩 밀어내요
   const visible = others
-    .map((person, i) => ({
+    .map((person) => ({
       ...person,
-      image: `${person.status}-${(i % variants[person.status]) + 1}`,
+      image: getPersonImage(person.status, person.nickname),
     }))
     .filter(({ status }) => isVisible(status, isNight, filter));
   const spots = visible.map(({ location, placeId }) =>

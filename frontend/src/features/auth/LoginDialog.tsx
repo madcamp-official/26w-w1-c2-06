@@ -29,7 +29,7 @@ export default function LoginDialog({ title, text, from, onClose }: Props) {
       onClose={onClose}
     >
       <div className="confirm-dialog-seats">
-        <img src="/assets/characters/study-1.svg" alt="" />
+        <img src="/assets/characters/study-2.svg" alt="" />
       </div>
       <h2 id="login-dialog-title">{title}</h2>
       <p>{text}</p>
