@@ -2,6 +2,7 @@ import express from 'express'
 import { handleError, HttpError } from './global/http.ts'
 import { meetingRouter } from './meeting/router.ts'
 import { placeRouter } from './place/router.ts'
+import { recordRouter } from './record/router.ts'
 import { statusRouter } from './status/router.ts'
 
 export const app = express()
@@ -11,6 +12,7 @@ app.use(express.json())
 app.use(placeRouter)
 app.use(statusRouter)
 app.use(meetingRouter)
+app.use(recordRouter)
 
 // 여기까지 왔으면 맞는 주소가 없었던 거예요
 app.use(() => {

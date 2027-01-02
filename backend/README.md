@@ -20,6 +20,8 @@ npm test           # 자동 검사
 | `GET /api/map/live` | 지도가 바뀔 때마다 알림 받기(SSE). 알림이 오면 `GET /api/map`을 다시 불러요 | |
 | `PUT /api/me/status` | 상태 남기기·바꾸기. 같은 값을 다시 보내면 끝 시간 연장 | `{ "placeId": "n1", "status": "study", "mood": "hungry" }` |
 | `DELETE /api/me/status` | 지도에서 지우기 (기록은 남아요) | |
+| `GET /api/records` | 기록이 시작된 날(`firstDay`). 기록이 없으면 `null` | |
+| `GET /api/records/:day` | `2027-01-02`처럼 적은 하루의 기록. 한 시간마다 건물과 상태별 사람 수를 24칸(`hours`)으로 보내요. 끝난 날짜만 볼 수 있어요 | |
 | `GET /api/meetings` | 모집 중이거나 확정된 모임. 로그인 안 해도 볼 수 있어요 | |
 | `GET /api/meetings/past` | 끝났거나 무산된 모임. 로그인 안 해도 볼 수 있어요 | |
 | `GET /api/meetings/:meetingId` | 모임 하나의 내용과 모인 사람. 실명은 성사된 모임의 참여자에게만 보내요 | |

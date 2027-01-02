@@ -20,6 +20,7 @@ import MapPage from "./pages/MapPage";
 import MeetingCreatePage from "./pages/MeetingCreatePage";
 import MeetingDetailPage from "./pages/MeetingDetailPage";
 import MeetingListPage from "./pages/MeetingListPage";
+import RecordPage from "./pages/RecordPage";
 import SignUpPage from "./pages/SignUpPage";
 
 // 로그인한 사람을 원래 보던 화면으로 보내요. 보던 화면이 없으면 지도로 가요
@@ -111,6 +112,7 @@ export default function App() {
             path="/meetings/:meetingId"
             element={<MeetingDetailPage me={me} myStatus={myStatus} />}
           />
+          <Route path="/records" element={<RecordPage />} />
         </Route>
 
         {/* 위쪽 메뉴가 없는 화면. 로그인되는 순간 GoBack으로 바뀌어요 */}
