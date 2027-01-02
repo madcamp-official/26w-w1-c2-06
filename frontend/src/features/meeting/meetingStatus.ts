@@ -1,4 +1,4 @@
-import type { Meeting } from "./mockMeetings";
+import type { Meeting } from "./meeting";
 
 export type MeetingStatus = "recruiting" | "confirmed" | "canceled"; // 모집 중, 확정, 무산
 
@@ -8,4 +8,12 @@ export function getMeetingStatus(meeting: Meeting): MeetingStatus {
   return meeting.participantCount >= meeting.minPeople
     ? "confirmed"
     : "canceled";
+}
+
+// 끝난 모임: 시작 시간이 지났거나, 확정 시간에 인원이 모자라 무산된 모임
+export function isPast(meeting: Meeting) {
+  return (
+    new Date(meeting.startAt).getTime() <= Date.now() ||
+    getMeetingStatus(meeting) === "canceled"
+  );
 }

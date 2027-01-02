@@ -1,6 +1,6 @@
-import { getMeetingStatus } from "./meetingStatus";
+import type { Meeting } from "./meeting";
+import { getMeetingStatus, isPast } from "./meetingStatus";
 import { formatDay, formatTime } from "./meetingTime";
-import { isPast, type Meeting } from "./mockMeetings";
 
 export type MeetingMessage = {
   tone: "good" | "need" | "bad"; // 초록, 주황, 빨강

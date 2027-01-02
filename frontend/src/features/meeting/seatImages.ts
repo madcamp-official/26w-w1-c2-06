@@ -1,5 +1,5 @@
 import type { Status } from "../map/mockData";
-import type { Meeting } from "./mockMeetings";
+import type { Meeting } from "./meeting";
 
 // 참여한 사람에게 차례로 보여 줄 캐릭터
 const characters = [
@@ -24,9 +24,8 @@ export function getSeatImages(
   meeting: Meeting,
   seatCount: number,
   myStatus: Status,
+  mySeat = getMySeat(meeting),
 ) {
-  const mySeat = getMySeat(meeting);
-
   return Array.from({ length: seatCount }, (_, i) => {
     if (i === mySeat) return `${myStatus}-1`; // 나는 지금 내 상태로 보여요
     if (i < meeting.participantCount)

@@ -1,20 +1,21 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import {
+  deleteMeeting,
+  getMeeting,
+  joinMeeting,
+  leaveMeeting,
+} from "../api/meetings";
+import { RequestError } from "../api/request";
+import { useServerData } from "../api/useServerData";
 import ConfirmDialog from "../components/ConfirmDialog";
 import LoginDialog from "../features/auth/LoginDialog";
 import type { Status } from "../features/map/mockData";
+import { seenBy } from "../features/meeting/meeting";
 import { getMeetingMessage } from "../features/meeting/meetingMessage";
 import MeetingScene from "../features/meeting/MeetingScene";
-import { getMeetingStatus } from "../features/meeting/meetingStatus";
+import { getMeetingStatus, isPast } from "../features/meeting/meetingStatus";
 import { formatDay, formatTime } from "../features/meeting/meetingTime";
-import {
-  deleteMeeting,
-  findMeeting,
-  isPast,
-  joinMeeting,
-  leaveMeeting,
-  seenBy,
-} from "../features/meeting/mockMeetings";
 import type { Me } from "../features/people/profile";
 import "./MeetingListPage.css"; // meeting-page, meeting-wrap을 같이 써요
 import "./MeetingDetailPage.css";
@@ -28,28 +29,32 @@ type Props = {
 
 export default function MeetingDetailPage({ me, myStatus }: Props) {
   const navigate = useNavigate();
-  const { meetingId } = useParams(); // 주소의 /meetings/1에서 1
-  const [found, setMeeting] = useState(() => findMeeting(Number(meetingId)));
-  const meeting = found && seenBy(me, found);
+  const { meetingId = "" } = useParams(); // 주소의 /meetings/1에서 1
+  const load = useCallback(() => getMeeting(meetingId), [meetingId]);
+  const { data, error, refresh, replace } = useServerData(load);
   const [isAsking, setIsAsking] = useState(false); // 확인 창이 열려 있는지
-  const [, setNow] = useState(0);
+  const [isSaving, setIsSaving] = useState(false); // 서버의 답을 기다리는 중인지
+  const [saveError, setSaveError] = useState(""); // 참여, 취소, 삭제가 안 된 이유
 
-  // 화면을 켜 둔 사이에 확정 시간이 지나면 바뀌도록 10초마다 다시 그려요
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 10_000);
-    return () => clearInterval(timer);
-  }, []);
+  // 보고 있는 사이에 만든 사람이 지워도 404가 와요
+  const isGone = error instanceof RequestError && error.status === 404;
 
-  if (!meeting)
+  let text = "모임을 불러오고 있어요.";
+  if (error)
+    text = "모임을 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.";
+  if (isGone) text = "모임을 찾을 수 없어요. 삭제된 모임일 수 있어요.";
+
+  if (!data || isGone)
     return (
       <main className="meeting-page">
         <div className="meeting-wrap meeting-empty">
-          <p>모임을 찾을 수 없어요. 삭제된 모임일 수 있어요.</p>
+          <p role="status">{text}</p>
           <Link to="/meetings">모임 목록으로</Link>
         </div>
       </main>
     );
 
+  const meeting = seenBy(me, data);
   const { title, content, location, startAt, confirmAt, myRole } = meeting;
   const { minPeople, maxPeople, participantCount } = meeting;
   const isRecruiting = getMeetingStatus(meeting) === "recruiting";
@@ -80,21 +85,40 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
   const countAfterLeave = participantCount - 1;
   const neededAfterLeave = minPeople - countAfterLeave;
 
+  // 참여, 취소, 삭제를 서버에 보내요. 안 되면 서버가 알려 준 이유를 보여 줘요
+  async function save(send: () => Promise<void>) {
+    setIsAsking(false);
+    setIsSaving(true);
+    setSaveError("");
+    try {
+      await send();
+    } catch (reason) {
+      setSaveError(
+        reason instanceof RequestError
+          ? reason.message
+          : "서버에 연결하지 못했어요.",
+      );
+      refresh(); // 그사이 자리가 찼을 수 있으니 지금 모습을 다시 받아요
+    }
+    setIsSaving(false);
+  }
+
   function handleJoin() {
-    if (!me) setIsAsking(true); // 로그인 안내 창을 열어요
-    else if (meeting) setMeeting(joinMeeting(meeting));
+    if (!me)
+      setIsAsking(true); // 로그인 안내 창을 열어요
+    else save(async () => replace(await joinMeeting(meeting.id)));
   }
 
   function handleLeave() {
-    if (meeting) setMeeting(leaveMeeting(meeting));
-    setIsAsking(false);
+    save(async () => replace(await leaveMeeting(meeting.id)));
   }
 
   function handleDelete() {
-    setIsAsking(false);
-    if (meeting && deleteMeeting(meeting)) navigate("/meetings");
+    save(async () => {
+      await deleteMeeting(meeting.id);
+      navigate("/meetings");
+    });
   }
-
   return (
     <main className="meeting-page">
       <div className="meeting-wrap detail-grid">
@@ -103,13 +127,17 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
           모임 목록
         </Link>
 
-        <MeetingScene meeting={meeting} me={me} myStatus={myStatus} />
+        <MeetingScene meeting={meeting} myStatus={myStatus} />
 
         <aside className="detail-panel">
           <dl>
             {infos.map(({ icon, label, value }) => (
               <div key={icon}>
-                <img className="icon" src={`/assets/icons/${icon}.svg`} alt="" />
+                <img
+                  className="icon"
+                  src={`/assets/icons/${icon}.svg`}
+                  alt=""
+                />
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
@@ -119,6 +147,7 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
           <div className="detail-message" aria-live="polite">
             <strong className={message.tone}>{message.title}</strong>
             {message.detail && <span>{message.detail}</span>}
+            {saveError && <span className="bad">{saveError}</span>}
           </div>
 
           {/* 모집이 끝나면 목록으로, 모집 중이면 내 역할에 맞는 버튼 */}
@@ -130,7 +159,7 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
           {isRecruiting && myRole === null && (
             <button
               className="detail-button"
-              disabled={isFull}
+              disabled={isFull || isSaving}
               onClick={handleJoin}
             >
               {isFull ? "자리가 다 찼어요" : "참여하기"}
@@ -139,6 +168,7 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
           {isRecruiting && myRole === "member" && (
             <button
               className="detail-button plain"
+              disabled={isSaving}
               onClick={() => setIsAsking(true)}
             >
               참여 취소
@@ -147,6 +177,7 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
           {isRecruiting && myRole === "host" && (
             <button
               className="detail-button danger"
+              disabled={isSaving}
               onClick={() => setIsAsking(true)}
             >
               모임 삭제

@@ -1,25 +1,22 @@
 import type { Status } from "../map/mockData";
-import type { Me } from "../people/profile";
+import type { MeetingDetail } from "./meeting";
 import { getMeetingStatus } from "./meetingStatus";
-import type { Meeting } from "./mockMeetings";
-import { getMembers } from "./mockMembers";
 import PeopleBar from "./PeopleBar";
-import { getMySeat, getSeatImages } from "./seatImages";
+import { getSeatImages } from "./seatImages";
 import "./MeetingScene.css";
 
 type Props = {
-  meeting: Meeting;
-  me: Me | null;
+  meeting: MeetingDetail;
   myStatus: Status;
 };
 
 // 언덕 위에 모인 사람과 빈자리를 크게 보여 줘요
-export default function MeetingScene({ meeting, me, myStatus }: Props) {
-  const { minPeople, maxPeople, participantCount, myRole } = meeting;
+export default function MeetingScene({ meeting, myStatus }: Props) {
+  const { minPeople, maxPeople, participantCount, myRole, members } = meeting;
   const isCanceled = getMeetingStatus(meeting) === "canceled";
-  const seats = getSeatImages(meeting, maxPeople, myStatus);
-  const members = getMembers(meeting, me);
-  const mySeat = getMySeat(meeting);
+  // 내가 앉은 자리. 참여하지 않았으면 -1
+  const mySeat = myRole ? members.findIndex(({ isMe }) => isMe) : -1;
+  const seats = getSeatImages(meeting, maxPeople, myStatus, mySeat);
 
   // 머리 위 말풍선
   function getLabel(seat: number) {
