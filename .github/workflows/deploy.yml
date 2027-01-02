@@ -2,7 +2,7 @@ name: Render 배포
 
 on:
   push:
-    branches: [chore/deploy] # 나중에 main으로 바꿔요
+    branches: ["**"] # 어떤 브랜치를 배포할지는 Render의 Settings → Branch에서 골라요
 
 jobs:
   deploy:
