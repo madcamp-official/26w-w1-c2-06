@@ -3,8 +3,8 @@ import { statusLabels, statusList } from './statusList'
 import './StatusPicker.css'
 
 type Props = {
-  value: Status | null // 안 골랐으면 null
-  hint: string | null // 더 골라야 할 것
+  value: Status
+  hint: string | null // 건물을 모를 때의 안내
   onChange: (status: Status) => void
   isOffCampus: boolean
 }
@@ -19,6 +19,7 @@ export default function StatusPicker({ value, hint, onChange, isOffCampus }: Pro
             key={status}
             type="button"
             className="status-button"
+            aria-label={statusLabels[status] || '상태 없음'}
             aria-pressed={value === status}
             disabled={isOffCampus}
             onClick={() => onChange(status)}

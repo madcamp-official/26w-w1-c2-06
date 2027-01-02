@@ -32,7 +32,7 @@ import "./CampusMap.css";
 type Props = {
   others: PersonOnMap[]; // 나를 뺀 사람들
   me: Me | null; // 로그인 전이면 null
-  myStatus: Status | null; // 안 골랐으면 null이고, 내 캐릭터를 그리지 않아요
+  myStatus: Status;
   myMood: Mood | null;
   myPlaceId: string | null; // 캠퍼스 밖이면 null이고, 내 캐릭터를 그리지 않아요
   onSelectPlace: (placeId: string) => void;
@@ -56,7 +56,7 @@ export default function CampusMap({
   const { svgRef, zoom, viewBox, zoomAt, handlers } = useMapView();
 
   const isNight = time === "night"; // 노을일 때 사람은 낮처럼 보여요
-  const amCounted = myStatus && isVisible(myStatus, isNight, filter); // 안 보이는 상태면 인원수에서 빠져요
+  const amCounted = isVisible(myStatus, isNight, filter); // 안 보이는 상태면 인원수에서 빠져요
   const showMe = filter === "all" || filter === myStatus; // 밤에 자는 나는 흐리게라도 보여요
 
   // 배율 1.6부터 모든 건물이 있는 지도, 3부터 사람마다 말풍선과 이름표
@@ -90,7 +90,7 @@ export default function CampusMap({
           })),
       )
     : [];
-  if (isClose && showMe && myStatus && myPlace) people.push(myPlace.me);
+  if (isClose && showMe && myPlace) people.push(myPlace.me);
 
   return (
     <div className="campus-map">
@@ -176,7 +176,7 @@ export default function CampusMap({
         })}
 
         {/* 내 캐릭터. key가 바뀌면 지도가 바뀔 때 미끄러지지 않고 바로 옮겨져요 */}
-        {me && showMe && myStatus && myPlace && (
+        {me && showMe && myPlace && (
           <MyCharacter
             key={isDetail ? "detail" : "overview"}
             me={me}

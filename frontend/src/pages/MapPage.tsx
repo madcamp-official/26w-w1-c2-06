@@ -19,7 +19,7 @@ import "./MapPage.css";
 type Props = {
   others: PersonOnMap[]; // 나를 뺀 사람들
   me: Me | null; // 로그인 전이면 null
-  myStatus: Status | null; // 아직 안 골랐으면 null
+  myStatus: Status;
   onChangeStatus: (status: Status) => void;
   myMood: Mood | null;
   onChangeMood: (mood: Mood | null) => void;
@@ -48,12 +48,13 @@ export default function MapPage({
 
   // 캠프 전체 인원에 나도 더해요. 로그인 전이거나 캠퍼스 밖이면 빼요.
   const counts = getTotalCounts(others);
-  if (me && !isOffCampus && myPlaceId && myStatus) counts[myStatus] += 1;
+  if (me && !isOffCampus && myPlaceId) counts[myStatus] += 1;
 
-  let hint = null;
-  if (!isOffCampus && !myStatus) hint = "상태를 고르면 지도에 나타나요.";
-  if (!isOffCampus && !myPlaceId)
-    hint = "지도에서 지금 있는 건물을 눌러 주세요.";
+  // 위치가 잡히면 상태를 안 골라도 기본 캐릭터로 나타나요. 위치를 모를 때만 안내해요
+  const hint =
+    !isOffCampus && !myPlaceId
+      ? "지도에서 지금 있는 건물을 눌러 주세요."
+      : null;
 
   return (
     <main className="map-page">

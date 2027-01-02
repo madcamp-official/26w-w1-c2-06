@@ -37,6 +37,7 @@ export default function StatusFilter({ counts, value, onChange }: Props) {
           key={row.id}
           type="button"
           className="filter-row"
+          aria-label={`${row.label || "상태 없음"} ${row.count}명`}
           aria-pressed={value === row.id}
           onClick={() => onChange(row.id)}
         >

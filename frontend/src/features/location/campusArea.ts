@@ -2,6 +2,9 @@
 
 export type LatLng = { lat: number; lng: number }
 
+// 브라우저가 알려 준 내 위치. 실제로는 여기서 accuracy(미터)만큼 떨어져 있을 수 있어요
+export type MyLocation = LatLng & { accuracy: number }
+
 // 경계에서 이만큼(미터)까지는 캠퍼스 안으로 봐요.
 // 위치에는 오차가 있어서, 경계 바로 옆 기숙사에 있는 사람이 밖으로 잡히는 것을 막아요.
 const MARGIN = 50
@@ -51,7 +54,8 @@ const campusBoundary: [number, number][] = [
 export const METERS_PER_LAT = 111_320
 export const METERS_PER_LNG = METERS_PER_LAT * Math.cos((36.37 * Math.PI) / 180)
 
-export function isInsideCampus({ lat, lng }: LatLng) {
+// 캠퍼스까지의 거리(미터). 경계 안이면 0이에요
+function getCampusDistance({ lat, lng }: LatLng) {
   // 내 위치를 (0, 0)으로 두고 경계를 미터로 바꿔요
   const points = campusBoundary.map(([pointLat, pointLng]) => ({
     x: (pointLng - lng) * METERS_PER_LNG,
@@ -74,5 +78,10 @@ export function isInsideCampus({ lat, lng }: LatLng) {
     distance = Math.min(distance, Math.hypot(a.x + t * dx, a.y + t * dy))
   })
 
-  return inside || distance <= MARGIN
+  return inside ? 0 : distance
+}
+
+// 오차를 생각해도 밖일 때만 true예요. 안인지 밖인지 애매하면 false예요
+export function isSurelyOutside(location: MyLocation) {
+  return getCampusDistance(location) > MARGIN + location.accuracy
 }
