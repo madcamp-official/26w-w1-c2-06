@@ -22,6 +22,12 @@ function toDetail({ members, ...meeting }: ServerDetail): MeetingDetail {
   };
 }
 
+// 모임 만들기 화면에서 보내는 값
+type NewMeeting = Omit<
+  MeetingDetail,
+  "id" | "participantCount" | "myRole" | "members"
+>;
+
 // 모집 중인 모임과 지난 모임을 한 번에 받아요
 export async function getMeetings(): Promise<{
   open: Meeting[];
@@ -37,6 +43,11 @@ export async function getMeetings(): Promise<{
 // 모임 하나. 내용과 모인 사람까지 있어요
 export async function getMeeting(id: string) {
   return toDetail(await request("GET", `/api/meetings/${id}`));
+}
+
+// 모임 만들기. 만든 사람이 첫 번째 참여자가 돼요
+export async function createMeeting(newMeeting: NewMeeting) {
+  await request("POST", "/api/meetings", newMeeting);
 }
 
 // 참여하기. 바뀐 모임을 돌려줘요
