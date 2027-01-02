@@ -23,10 +23,11 @@ export function changeRecruiting(
         hostId: true,
         maxPeople: true,
         confirmAt: true,
+        deletedAt: true,
         members: { select: { userId: true } },
       },
     })
-    if (!meeting) throw new HttpError(404, '존재하지 않는 모임입니다.')
+    if (!meeting || meeting.deletedAt) throw new HttpError(404, '존재하지 않는 모임입니다.')
 
     // 확정과 무산은 모인 인원으로 계산해요. 그래서 확정 시간 뒤에 인원이 바뀌면 결과가 뒤집혀요
     if (meeting.confirmAt <= new Date()) {

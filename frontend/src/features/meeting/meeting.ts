@@ -24,3 +24,8 @@ export type MeetingDetail = Meeting & {
   content: string;
   members: Member[]; // 먼저 온 사람부터. 만든 사람이 첫 번째예요
 };
+
+// 확정 시간이 지났거나 삭제된 내 모임의 결과. 컴퓨터 시계가 틀려도 결과가 바뀌지 않게 서버가 계산한 status를 써요
+export type MeetingResultData = MeetingDetail & {
+  status: "confirmed" | "canceled" | "deleted";
+};

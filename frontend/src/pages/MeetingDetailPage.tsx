@@ -246,7 +246,7 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
           onClose={() => setIsAsking(false)}
         >
           {participantCount > 1
-            ? `참여한 ${participantCount - 1}명에게도 모임이 사라져요.\n`
+            ? `참여한 ${participantCount - 1}명에게 삭제됐다고 알려요.\n`
             : "아직 참여한 사람은 없어요.\n"}
           삭제하면 되돌릴 수 없어요.
         </ConfirmDialog>

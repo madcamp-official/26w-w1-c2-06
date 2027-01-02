@@ -3,10 +3,11 @@ import { findUserId, getUserId, requireUser } from '../global/auth.ts'
 import { HttpError, sendOk } from '../global/http.ts'
 import { tellMeetingsChanged } from '../place/live.ts'
 import { checkMeeting } from './checkMeeting.ts'
+import { closeResult } from './closeResult.ts'
 import { createMeeting } from './createMeeting.ts'
 import { deleteMeeting } from './deleteMeeting.ts'
 import { joinMeeting, leaveMeeting } from './joinMeeting.ts'
-import { getMeeting, getOpenMeetings, getPastMeetings } from './readMeetings.ts'
+import { getMeeting, getMyResults, getOpenMeetings, getPastMeetings } from './readMeetings.ts'
 
 export const meetingRouter = Router()
 
@@ -69,4 +70,16 @@ meetingRouter.delete('/api/meetings/:meetingId', requireUser, async (req, res) =
   await deleteMeeting(toMeetingId(req.params.meetingId), getUserId(res))
   tellMeetingsChanged()
   sendOk(res, '모임을 삭제했습니다.')
+})
+
+// 내가 아직 닫지 않은 확정, 무산, 삭제 결과. 삭제한 방장 본인만 빼고 방장과 참여자 모두 받아요
+meetingRouter.get('/api/me/meeting-results', requireUser, async (_req, res) => {
+  const results = await getMyResults(getUserId(res))
+  sendOk(res, '모임 결과를 조회했습니다.', results)
+})
+
+// 결과 창의 X를 눌렀을 때. 내 것만 닫혀요
+meetingRouter.delete('/api/me/meeting-results/:meetingId', requireUser, async (req, res) => {
+  await closeResult(toMeetingId(req.params.meetingId), getUserId(res))
+  sendOk(res, '모임 결과를 닫았습니다.')
 })
