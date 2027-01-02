@@ -1,3 +1,4 @@
+import type { LatLng } from "../location/campusArea";
 import type { Mood } from "../mood/moodList";
 import type { PublicProfile } from "../people/profile";
 
@@ -13,6 +14,7 @@ export const glowingStatuses: Status[] = ["study"];
 // 지도에 있는 사람 한 명. 서버가 나는 빼고 보내요
 export type PersonOnMap = PublicProfile & {
   placeId: string;
+  location?: LatLng | null; // 마지막으로 잡힌 위치. 없으면 건물 가운데에 서요
   status: Status;
   mood: Mood | null;
 };
