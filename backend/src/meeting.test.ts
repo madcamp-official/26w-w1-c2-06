@@ -182,8 +182,9 @@ test('없는 모임은 404', async () => {
 })
 
 test('모임을 만들면 만든 사람이 방장이자 첫 참여자가 된다', async () => {
-  const { code, data } = await call(0, 'POST', '', form({ title: '  야식  ' }))
-  assert.equal(code, 200)
+  const created = await call(0, 'POST', '', form({ title: '  야식  ' }))
+  assert.equal(created.code, 200)
+  const { data } = await call(0, 'GET', `/${created.data.id}`)
   assert.equal(data.title, '야식') // 앞뒤 빈칸은 빼고 저장해요
   assert.equal(data.status, 'recruiting')
   assert.equal(data.myRole, 'host')

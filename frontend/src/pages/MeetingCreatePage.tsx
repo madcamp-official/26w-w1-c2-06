@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { createMeeting } from "../api/meetings";
 import { RequestError } from "../api/request";
 import type { Status } from "../features/map/mockData";
@@ -26,11 +26,13 @@ type Props = {
 
 export default function MeetingCreatePage({ myStatus }: Props) {
   const navigate = useNavigate();
+  const { state } = useLocation(); // 올리지 못하고 돌아왔으면 쓰던 글과 이유가 들어 있어요
   const [now, setNow] = useState(() => Date.now());
-  const [form, setForm] = useState(() => createEmptyForm(now));
-  const [hasPickedConfirm, setHasPickedConfirm] = useState(false);
-  const [isSaving, setIsSaving] = useState(false); // 서버의 답을 기다리는 중인지
-  const [saveError, setSaveError] = useState(""); // 모임을 올리지 못한 이유
+  const [form, setForm] = useState<MeetingForm>(
+    () => state?.form ?? createEmptyForm(now),
+  );
+  const [hasPickedConfirm, setHasPickedConfirm] = useState(Boolean(state?.form));
+  const [saveError, setSaveError] = useState<string>(state?.saveError ?? ""); // 모임을 올리지 못한 이유
 
   // 화면을 켜 둔 사이에 고른 시간이 지나가는지 10초마다 확인해요
   useEffect(() => {
@@ -61,36 +63,32 @@ export default function MeetingCreatePage({ myStatus }: Props) {
     change({ confirm });
   }
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault(); // 새로고침을 막아요
 
     // 누르는 순간의 시각으로 한 번 더 확인해요
     const current = Date.now();
     setNow(current);
-    if (isSaving || findProblem(form, current)) return;
+    if (findProblem(form, current)) return;
 
-    setIsSaving(true); // 두 번 눌러서 모임이 두 개 생기지 않게 버튼을 잠가요
-    setSaveError("");
-    try {
-      await createMeeting({
-        title: form.title.trim(),
-        content: form.content.trim(),
-        location: form.location.trim(),
-        startAt: toStartAt(form.start),
-        confirmAt: toStartAt(form.confirm),
-        minPeople: form.minPeople,
-        maxPeople: form.maxPeople,
-      });
-      navigate("/meetings");
-    } catch (reason) {
-      // 쓴 글이 사라지지 않게 이 화면에 남아서 이유를 보여 줘요
-      setSaveError(
+    // 서버의 답을 기다리지 않고 바로 목록으로 가요
+    createMeeting({
+      title: form.title.trim(),
+      content: form.content.trim(),
+      location: form.location.trim(),
+      startAt: toStartAt(form.start),
+      confirmAt: toStartAt(form.confirm),
+      minPeople: form.minPeople,
+      maxPeople: form.maxPeople,
+    }).catch((reason) => {
+      // 올리지 못했으면 쓴 글을 들고 이 화면으로 돌아와서 이유를 보여 줘요
+      const saveError =
         reason instanceof RequestError
           ? reason.message
-          : "서버에 연결하지 못했어요.",
-      );
-      setIsSaving(false);
-    }
+          : "서버에 연결하지 못했어요.";
+      navigate("/meetings/new", { state: { form, saveError } });
+    });
+    navigate("/meetings");
   }
 
   return (
@@ -201,8 +199,8 @@ export default function MeetingCreatePage({ myStatus }: Props) {
               : saveError ||
                 `${describeTime(form.confirm)}까지 ${form.minPeople}명이 안 모이면 모임은 자동으로 무산돼요.`}
           </p>
-          <button className="create-submit" disabled={problem !== null || isSaving}>
-            {isSaving ? "올리는 중이에요" : "모임 올리기"}
+          <button className="create-submit" disabled={problem !== null}>
+            모임 올리기
           </button>
         </div>
       </form>

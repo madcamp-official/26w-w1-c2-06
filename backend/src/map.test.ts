@@ -215,7 +215,11 @@ test(
     const reader = live.body!.pipeThrough(new TextDecoderStream()).getReader();
     await reader.read(); // 연결됐다는 첫 줄
     await put(1, study);
-    assert.equal((await reader.read()).value, "data: changed\n\n");
+    const { value = "" } = await reader.read();
+    const [event, data] = value.trimEnd().split("\ndata: ");
+    assert.equal(event, "event: person");
+    // 실명과 사용자 번호가 섞여 나가면 안 돼요
+    assert.deepEqual(JSON.parse(data), { ...study, classNo: 2, nickname: "나" });
     stop.abort();
   },
 );

@@ -7,7 +7,7 @@ export type TimeOfDay = "day" | "dusk" | "night";
 // 처음 열 때 한 번만 읽어서, 메뉴를 눌러 주소가 바뀌어도 그대로예요.
 const forced = new URLSearchParams(window.location.search).get("time");
 
-function getTimeOfDay(): TimeOfDay {
+export function getTimeOfDay(): TimeOfDay {
   if (forced === "day" || forced === "dusk" || forced === "night")
     return forced;
 

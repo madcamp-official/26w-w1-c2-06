@@ -8,6 +8,8 @@ import {
   useLocation,
 } from "react-router";
 import TopNav from "./components/TopNav";
+import { getMeetings } from "./api/meetings";
+import { clearSaved, preload } from "./api/serverCache";
 import { getMe, logOut } from "./features/auth/authApi";
 import { isSurelyOutside } from "./features/location/campusArea";
 import { useMyLocation } from "./features/location/useMyLocation";
@@ -38,9 +40,14 @@ export default function App() {
       .catch(() => setMe(null)); // 서버에 연결이 안 되면 로그인 전 화면을 보여 줘요
   }, []);
 
+  function changeMe(next: Me | null) {
+    clearSaved(); // 앞사람이 받은 모임이 남지 않게 해요
+    setMe(next);
+  }
+
   if (me === undefined) return null;
   // key가 바뀌면 화면을 처음부터 다시 그려요. 다음 사람에게 앞 사람이 고른 것이 남지 않아요
-  return <CampApp key={me?.nickname} me={me} onChangeMe={setMe} />;
+  return <CampApp key={me?.nickname} me={me} onChangeMe={changeMe} />;
 }
 
 type Props = {
@@ -52,12 +59,16 @@ function CampApp({ me, onChangeMe }: Props) {
   // 화면을 옮겨도 그대로 남아야 하는 값은 여기에 둬요
   const [logOutError, setLogOutError] = useState("");
   const time = useTimeOfDay();
+
+  // 모임 메뉴를 누르면 바로 보이게 미리 받아 둬요
+  useEffect(() => preload("meetings", getMeetings), []);
   const location = useMyLocation(me !== null);
   // 위치를 모르거나 오차 때문에 애매하면 캠퍼스 밖이라고 보지 않아요
   const isOffCampus = location !== null && isSurelyOutside(location);
   const { others, picked, pick, error } = useCampMap(
     location,
     isOffCampus,
+    me?.nickname,
   );
 
   // 캠퍼스를 벗어나면 Day off, 돌아오면 내가 골랐던 상태로 돌아가요

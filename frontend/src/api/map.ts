@@ -22,10 +22,26 @@ export async function getMap() {
   };
 }
 
-// 지도가 바뀔 때마다 불러 줘요. 연결이 끊기면 브라우저가 알아서 다시 이어요.
-// 돌려주는 함수를 부르면 그만 받아요
-export function watchMap(onChange: () => void) {
+// 방금 바뀐 사람. 캠퍼스 밖으로 나갔으면 placeId가 null이에요
+export type ChangedPerson = Omit<PersonOnMap, "placeId"> & {
+  placeId: string | null;
+};
+
+// 한 사람이 바뀌면 onPerson을, 지도를 통째로 다시 받아야 하면 onChange를 불러 줘요.
+// 연결이 끊기면 브라우저가 알아서 다시 이어요. 돌려주는 함수를 부르면 그만 받아요
+export function watchMap(
+  onChange: () => void,
+  onPerson: (person: ChangedPerson) => void,
+) {
   const live = new EventSource("/api/map/live");
+  live.addEventListener("person", (event) => {
+    const { classNo, ...person } = JSON.parse(event.data);
+    onPerson({ ...person, team: classNo });
+  });
+  // 모임 알림도 같은 연결로 와요. 모임 화면(watchMeetings)에 전해 줘요
+  live.addEventListener("meetings", () =>
+    window.dispatchEvent(new Event("meetings-changed")),
+  );
   live.onopen = onChange; // 끊긴 사이에 바뀐 것도 받아요
   live.onmessage = onChange;
   return () => live.close();

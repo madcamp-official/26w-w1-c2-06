@@ -30,7 +30,10 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
   const navigate = useNavigate();
   const { meetingId = "" } = useParams(); // 주소의 /meetings/1에서 1
   const load = useCallback(() => getMeeting(meetingId), [meetingId]);
-  const { data, error, refresh, replace } = useServerData(load);
+  const { data, error, refresh, replace } = useServerData(
+    `meeting-${meetingId}`,
+    load,
+  );
   const [isAsking, setIsAsking] = useState(false); // 확인 창이 열려 있는지
   const [isSaving, setIsSaving] = useState(false); // 서버의 답을 기다리는 중인지
   const [saveError, setSaveError] = useState(""); // 참여, 취소, 삭제가 안 된 이유
@@ -55,7 +58,7 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
 
   const meeting = data;
   const { title, content, location, startAt, confirmAt, myRole } = meeting;
-  const { minPeople, maxPeople, participantCount } = meeting;
+  const { minPeople, maxPeople, participantCount, members } = meeting;
   const isRecruiting = getMeetingStatus(meeting) === "recruiting";
   const isFull = participantCount >= maxPeople;
   const message = getMeetingMessage(meeting);
@@ -97,6 +100,7 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
           ? reason.message
           : "서버에 연결하지 못했어요.",
       );
+      replace(meeting); // 먼저 바꿔 둔 화면을 누르기 전으로 되돌려요
       refresh(); // 그사이 자리가 찼을 수 있으니 지금 모습을 다시 받아요
     }
     setIsSaving(false);
@@ -105,10 +109,27 @@ export default function MeetingDetailPage({ me, myStatus }: Props) {
   function handleJoin() {
     if (!me)
       setIsAsking(true); // 로그인 안내 창을 열어요
-    else save(async () => replace(await joinMeeting(meeting.id)));
+    else {
+      // 서버의 답을 기다리지 않고 먼저 앉혀요. 저장이 안 되면 save가 지금 모습을 다시 받아요
+      const { team, nickname } = me;
+      replace({
+        ...meeting,
+        myRole: "member",
+        participantCount: participantCount + 1,
+        members: [...members, { team, nickname, name: null, isMe: true }],
+      });
+      save(async () => replace(await joinMeeting(meeting.id)));
+    }
   }
 
   function handleLeave() {
+    // 참여할 때처럼 화면에서 먼저 일어나요
+    replace({
+      ...meeting,
+      myRole: null,
+      participantCount: countAfterLeave,
+      members: members.filter(({ isMe }) => !isMe),
+    });
     save(async () => replace(await leaveMeeting(meeting.id)));
   }
 

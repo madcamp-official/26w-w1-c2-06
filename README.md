@@ -222,13 +222,13 @@ CREATE TABLE MeetingMember (
 | Method | Endpoint | 설명 | 요청 | 응답 | 인증 |
 |---|---|---|---|---|---|
 | GET | `/api/map` | 지도에 보이는 사람들과 내 상태 조회 | 없음 | `others`, `me` | 선택 |
-| GET | `/api/map/live` | 지도가 바뀔 때마다 알림 받기 (SSE) | 없음 | `data: changed` 이벤트 | 없음 |
+| GET | `/api/map/live` | 지도가 바뀔 때마다 알림 받기 (SSE) | 없음 | `person`(바뀐 사람), `meetings`, `data: changed` 이벤트 | 없음 |
 | PUT | `/api/me/status` | 상태 남기기·바꾸기 | `placeId`, `status`, `mood` | `placeId`, `status`, `mood`, `startedAt`, `endedAt` | 필요 |
 | DELETE | `/api/me/status` | 상태를 끝내고 기본 캐릭터로 바꾸기 | 없음 | 없음 | 필요 |
 | GET | `/api/meetings` | 시작 전인 모집 중·확정 모임 목록 | 없음 | 모임 목록 | 선택 |
 | GET | `/api/meetings/past` | 끝났거나 무산된 모임 목록 | 없음 | 모임 목록 | 선택 |
 | GET | `/api/meetings/{meetingId}` | 모임 하나 보기 | 없음 | 모임 정보, `content`, `members` | 선택 |
-| POST | `/api/meetings` | 모임 만들기 | `title`, `content`, `location`, `startAt`, `confirmAt`, `minPeople`, `maxPeople` | 만든 모임 | 필요 |
+| POST | `/api/meetings` | 모임 만들기 | `title`, `content`, `location`, `startAt`, `confirmAt`, `minPeople`, `maxPeople` | 만든 모임의 `id` | 필요 |
 | POST | `/api/meetings/{meetingId}/participants` | 모임 참여 | 없음 | 바뀐 모임 | 필요 |
 | DELETE | `/api/meetings/{meetingId}/participants/me` | 참여 취소 | 없음 | 바뀐 모임 | 필요 |
 | DELETE | `/api/meetings/{meetingId}` | 모임 삭제 (만든 사람만) | 없음 | 없음 | 필요 |

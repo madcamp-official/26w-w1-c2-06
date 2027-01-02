@@ -48,14 +48,16 @@ export async function getMyStatus(userId: number) {
   });
   return last && idleIfEnded(last);
 }
-// 상태를 남기거나 바꿔요
+
+// 상태를 남기거나 바꿔요. 저장한 상태(saved)와 지도에 보일 나(person)를 돌려줘요
 export function setMyStatus(userId: number, choice: Choice) {
   // 기다리는 동안 앞에서 바꾼 것까지 읽어요. 없으면 TiDB에서 기록이 겹쳐요
   const readLatest = { isolationLevel: "ReadCommitted" } as const;
 
   return prisma.$transaction(async (tx) => {
     // 같은 사람이 버튼을 빠르게 두 번 눌러도 기록이 겹치지 않게, 한 번에 하나씩 처리해요
-    await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
+    const [person] = await tx.$queryRaw<{ classNo: number; nickname: string }[]>`
+      SELECT classNo, nickname FROM User WHERE id = ${userId} FOR UPDATE`;
 
     const now = new Date();
     const endedAt = hoursAfter(now, keepHours[choice.status]);
@@ -71,24 +73,26 @@ export function setMyStatus(userId: number, choice: Choice) {
 
       // 같은 것을 다시 눌렀으면 끝나는 시각만 미뤄요
       if (isSame) {
-        return tx.statusLog.update({
+        const saved = await tx.statusLog.update({
           where: { id: current.id },
           data: { endedAt },
           select: shownFields,
         });
+        return { person, saved };
       }
 
-      // 다른 것을 눌렀으면 앞의 기록은 지금 끝나요
-      await tx.statusLog.update({
+      // 다른 것을 눌렀으면 앞의 기록은 지금 끝나요. updateMany는 DB에 한 번만 다녀와서 더 빨라요
+      await tx.statusLog.updateMany({
         where: { id: current.id },
         data: { endedAt: now },
       });
     }
 
-    return tx.statusLog.create({
+    const saved = await tx.statusLog.create({
       data: { userId, ...choice, startedAt: now, endedAt },
       select: shownFields,
     });
+    return { person, saved };
   }, readLatest);
 }
 
