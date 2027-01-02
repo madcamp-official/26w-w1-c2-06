@@ -1,0 +1,14 @@
+name: Render 배포
+
+on:
+  push:
+    branches: ["**"] # 어떤 브랜치를 배포할지는 Render의 Settings → Branch에서 골라요
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Render에 배포 요청하기
+        env:
+          HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error -o /dev/null "$HOOK_URL"
